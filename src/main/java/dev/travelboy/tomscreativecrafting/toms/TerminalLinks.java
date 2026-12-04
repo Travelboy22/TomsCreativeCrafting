@@ -1,65 +1,66 @@
 package dev.travelboy.tomscreativecrafting.toms;
 
-import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
+import javax.annotation.Nullable;
+
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
-import com.tom.storagemod.block.entity.IInventoryConnector;
-import com.tom.storagemod.block.entity.InventoryInterfaceBlockEntity;
-import com.tom.storagemod.inventory.InventoryCableNetwork;
+import com.tom.storagemod.block.AbstractStorageTerminalBlock.TerminalPos;
+import com.tom.storagemod.block.AbstractStorageTerminalBlock;
+import com.tom.storagemod.tile.AbstractInventoryCableConnectorBlockEntity;
+import com.tom.storagemod.tile.InventoryConnectorBlockEntity;
+
+import dev.travelboy.tomscreativecrafting.mixin.CableConnectorAccessor;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Finds the Create logistics networks a Tom's terminal reaches: a Create Packager placed against a
- * Tom's Inventory Interface on the terminal's storage network, with a Stock Link on the packager.
+ * Finds the Create logistics networks a Tom's terminal reaches: a Create Packager placed against a Tom's
+ * Inventory Cable Connector of the terminal's storage network (the cable connector exposes the whole network),
+ * with a Stock Link on the packager.
  */
 public final class TerminalLinks {
 	private TerminalLinks() {}
 
-	/** The storage connectors a terminal at this position uses (including linked connectors). */
-	public static Set<IInventoryConnector> connectorsFor(Level level, BlockPos terminalPos) {
-		Set<IInventoryConnector> out = Collections.newSetFromMap(new IdentityHashMap<>());
-		for (BlockPos p : InventoryCableNetwork.getNetwork(level).getNetworkNodes(terminalPos)) {
-			if (!level.isLoaded(p))
-				continue;
-			if (level.getBlockEntity(p) instanceof IInventoryConnector c && c.hasConnectedInventories())
-				addWithLinked(c, out);
-		}
-		for (Direction d : Direction.values()) {
-			BlockPos p = terminalPos.relative(d);
-			if (level.isLoaded(p) && level.getBlockEntity(p) instanceof IInventoryConnector c && c.hasConnectedInventories())
-				addWithLinked(c, out);
-		}
-		return out;
-	}
-
-	private static void addWithLinked(IInventoryConnector c, Set<IInventoryConnector> out) {
-		if (!out.add(c))
-			return;
-		for (IInventoryConnector linked : c.getConnectedConnectors())
-			if (linked != null)
-				addWithLinked(linked, out);
+	/** The Inventory Connector whose storage the terminal at this position shows, or null. */
+	@Nullable
+	public static InventoryConnectorBlockEntity connectorFor(Level level, BlockPos terminalPos) {
+		BlockState st = level.getBlockState(terminalPos);
+		if (!(st.getBlock() instanceof AbstractStorageTerminalBlock))
+			return null;
+		Direction d = st.getValue(AbstractStorageTerminalBlock.FACING);
+		TerminalPos p = st.getValue(AbstractStorageTerminalBlock.TERMINAL_POS);
+		if (p == TerminalPos.UP)
+			d = Direction.UP;
+		if (p == TerminalPos.DOWN)
+			d = Direction.DOWN;
+		BlockPos front = terminalPos.relative(d);
+		if (!level.isLoaded(front))
+			return null;
+		BlockEntity be = level.getBlockEntity(front);
+		if (be instanceof InventoryConnectorBlockEntity c)
+			return c;
+		if (be instanceof AbstractInventoryCableConnectorBlockEntity cc)
+			return ((CableConnectorAccessor) cc).tcc$getMaster();
+		return null;
 	}
 
 	/** Create network ids linked to the storage this terminal shows. */
 	public static Set<UUID> networksFor(Level level, BlockPos terminalPos) {
 		Set<UUID> out = new LinkedHashSet<>();
-		Set<IInventoryConnector> connectors = connectorsFor(level, terminalPos);
-		if (connectors.isEmpty())
+		InventoryConnectorBlockEntity master = connectorFor(level, terminalPos);
+		if (master == null || master.isRemoved())
 			return out;
-		for (InventoryInterfaceBlockEntity iface : InterfaceRegistry.loaded(level)) {
-			IInventoryConnector ref = iface.getConnectorRef();
-			if (ref == null || !connectors.contains(ref))
-				continue;
-			networksAt(level, iface.getBlockPos(), out);
+		for (AbstractInventoryCableConnectorBlockEntity cc : InterfaceRegistry.loaded(level)) {
+			if (((CableConnectorAccessor) cc).tcc$getMaster() == master)
+				networksAt(level, cc.getBlockPos(), out);
 		}
 		return out;
 	}

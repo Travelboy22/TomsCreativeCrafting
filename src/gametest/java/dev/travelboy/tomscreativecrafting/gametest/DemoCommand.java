@@ -14,6 +14,7 @@ import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlock;
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import com.tom.storagemod.Content;
 import com.tom.storagemod.block.AbstractStorageTerminalBlock;
+import com.tom.storagemod.block.InventoryCableConnectorBlock;
 
 import dev.travelboy.tomscreativecrafting.TomsCreativeCrafting;
 
@@ -25,23 +26,24 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 /**
  * Dev-only {@code /tccdemo}: builds a small working factory at the player's feet. Tom's storage (chest, connector,
- * terminal) → cables → Inventory Interface ← Packager + Stock Link. The packager's packages drop through a hopper
+ * terminal) → cables → Inventory Cable Connector ← Packager + Stock Link. The packager's packages drop through a hopper
  * into a second packager that unpacks into a furnace; the furnace output goes by hopper into a second Inventory
- * Interface, back into Tom's storage. Gauges: raw iron → iron ingot, cobblestone → stone, stone → smooth stone.
+ * Cable Connector, back into Tom's storage. Gauges: raw iron → iron ingot, cobblestone → stone, stone → smooth stone.
  * The gauge setup stands in for configuring them by hand in Create's gauge screen.
  */
-@EventBusSubscriber(modid = TomsCreativeCrafting.MOD_ID)
+@Mod.EventBusSubscriber(modid = TomsCreativeCrafting.MOD_ID)
 public final class DemoCommand {
 	private DemoCommand() {}
 
@@ -63,7 +65,8 @@ public final class DemoCommand {
 		set(level, terminal, Content.terminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
 		for (BlockPos c : new BlockPos[] { o.offset(2, 0, 0), o.offset(3, 0, 0), o.offset(4, 0, 0), o.offset(4, 1, 0), o.offset(4, -1, 0) })
 			set(level, c, Content.invCable.get().defaultBlockState());
-		set(level, o.offset(4, 2, 0), Content.invInterface.get().defaultBlockState());
+		// cable connectors facing away (into air) expose the whole storage network, like 1.21's Inventory Interface
+		set(level, o.offset(4, 2, 0), Content.invCableConnector.get().defaultBlockState().setValue(InventoryCableConnectorBlock.FACING, Direction.NORTH));
 		set(level, o.offset(5, 2, 0), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.EAST));
 		set(level, o.offset(5, 3, 0), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
 			.setValue(PackagerLinkBlock.FACING, Direction.NORTH));
@@ -73,7 +76,10 @@ public final class DemoCommand {
 		set(level, o.offset(6, 0, 0), Blocks.FURNACE.defaultBlockState());
 		((AbstractFurnaceBlockEntity) level.getBlockEntity(o.offset(6, 0, 0))).setItem(1, new ItemStack(Items.COAL, 64));
 		set(level, o.offset(6, -1, 0), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.WEST));
-		set(level, o.offset(5, -1, 0), Content.invInterface.get().defaultBlockState());
+		set(level, o.offset(5, -1, 0), Content.invCableConnector.get().defaultBlockState().setValue(InventoryCableConnectorBlock.FACING, Direction.NORTH));
+		for (BlockPos p : new BlockPos[] { connector, terminal, o.offset(2, 0, 0), o.offset(3, 0, 0), o.offset(4, 0, 0), o.offset(4, 1, 0),
+			o.offset(4, -1, 0), o.offset(4, 2, 0), o.offset(5, -1, 0) })
+			set(level, p, Block.updateFromNeighbourShapes(level.getBlockState(p), level, p));
 
 		Container c = (Container) level.getBlockEntity(chest);
 		c.setItem(0, new ItemStack(Items.RAW_IRON, 32));

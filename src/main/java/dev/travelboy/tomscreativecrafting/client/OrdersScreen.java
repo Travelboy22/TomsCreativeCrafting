@@ -13,7 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.neoforged.neoforge.network.PacketDistributor;
+import dev.travelboy.tomscreativecrafting.net.Network;
 
 /** Lists the orders of the terminal's Create networks, with progress, status and a cancel button. */
 public class OrdersScreen extends Screen implements IDataReceiver {
@@ -33,7 +33,7 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 	protected void init() {
 		left = (width - W) / 2;
 		top = (height - H) / 2;
-		PacketDistributor.sendToServer(new Payloads.OrdersRequest());
+		Network.sendToServer(new Payloads.OrdersRequest());
 		rebuild();
 	}
 
@@ -50,7 +50,7 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 			if (o.state() != 0)
 				continue;
 			int y = top + 30 + i * ROW;
-			addRenderableWidget(Button.builder(Component.literal("×"), b -> PacketDistributor.sendToServer(new Payloads.CancelOrder(o.id())))
+			addRenderableWidget(Button.builder(Component.literal("×"), b -> Network.sendToServer(new Payloads.CancelOrder(o.id())))
 				.bounds(left + W - 24, y + 5, 16, 16)
 				.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("tomscreativecrafting.orders.cancel")))
 				.build());
@@ -63,7 +63,7 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 	public void tick() {
 		if (refresh-- <= 0) {
 			refresh = 20;
-			PacketDistributor.sendToServer(new Payloads.OrdersRequest());
+			Network.sendToServer(new Payloads.OrdersRequest());
 		}
 		int max = Math.max(0, ClientState.orders.size() - ROWS);
 		scroll = Math.min(scroll, max);
@@ -72,7 +72,7 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 	}
 
 	@Override
-	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+	public boolean mouseScrolled(double mx, double my, double dy) {
 		int max = Math.max(0, ClientState.orders.size() - ROWS);
 		scroll = Math.max(0, Math.min(max, scroll - (int) Math.signum(dy)));
 		return true;
@@ -80,6 +80,7 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+		drawPanel(g);
 		super.render(g, mouseX, mouseY, partial);
 		g.drawString(font, title, left + 10, top + 10, 0xFFFFFFFF, false);
 		List<Payloads.OrderView> orders = ClientState.orders;
@@ -118,9 +119,8 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 		return lines.isEmpty() ? FormattedCharSequence.EMPTY : lines.get(0);
 	}
 
-	@Override
-	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
-		super.renderBackground(g, mouseX, mouseY, partial);
+	private void drawPanel(GuiGraphics g) {
+		renderBackground(g);
 		g.fill(left - 1, top - 1, left + W + 1, top + H + 1, 0xFF4FC3F7);
 		g.fill(left, top, left + W, top + H, 0xF0181C20);
 	}

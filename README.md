@@ -1,14 +1,14 @@
-# Tom's Creative Crafting (NeoForge 1.21.1)
+# Tom's Creative Crafting (Forge 1.20.1)
 
 Order items from a [Tom's Simple Storage](https://modrinth.com/mod/toms-storage) terminal and let [Create](https://modrinth.com/mod/create)'s factory gauges craft them, using the ingredients in your Tom's storage.
 
-This is the **Minecraft 1.21.1 / NeoForge** version, on the `1.21.1` branch. The Forge 1.20.1 version is on the [`1.20.1` branch](../../tree/1.20.1).
+This is the **Minecraft 1.20.1 / Forge** version, on the `1.20.1` branch. The NeoForge 1.21.1 version is on the [`1.21.1` branch](../../tree/1.21.1).
 
 ## How to set it up
 
-1. Put a Tom's **Inventory Interface** on your storage network (next to the Inventory Connector or on its cables).
-2. Place a Create **Packager** against the interface and a **Stock Link** on the packager. Your Tom's storage is now part of that Create logistics network, so factory gauges can take ingredients from it.
-3. Set up factory gauges on the same network as usual: a recipe, ingredient connections and an address. Route the finished items back to the packager on the interface, so they are unpacked into Tom's storage.
+1. Put a Tom's **Inventory Cable Connector** on your storage network's cables, facing away from where the packager will go (for example into the air). A cable connector exposes the whole storage network to the blocks around it.
+2. Place a Create **Packager** against the cable connector (not on the side it faces) and a **Stock Link** on the packager. Your Tom's storage is now part of that Create logistics network, so factory gauges can take ingredients from it.
+3. Set up factory gauges on the same network as usual: a recipe, ingredient connections and an address. Route the finished items back into Tom's storage, for example to the packager on the cable connector or a hopper into another cable connector.
 
 No new blocks or recipes are needed.
 
@@ -25,13 +25,13 @@ Server config `tomscreativecrafting-server.toml`: request interval, batches per 
 
 ## Requirements
 
-- Minecraft 1.21.1 with NeoForge 21.1
-- Create 6.0.10 or later 6.0.x
-- Tom's Simple Storage 2.4 or later
+- Minecraft 1.20.1 with Forge 47
+- Create 6.0.8 or later 6.0.x
+- Tom's Simple Storage 1.7 or later
 
 ## Building
 
-You need Java 21 or newer. Gradle downloads a matching JDK automatically if none is installed.
+You need Java 17 or newer. Gradle downloads a matching JDK automatically if none is installed.
 
 ```sh
 ./gradlew build

@@ -13,21 +13,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
 
-import com.tom.storagemod.inventory.TerminalItemStack;
-import com.tom.storagemod.menu.StorageTerminalMenu;
-import com.tom.storagemod.menu.StorageTerminalMenu.SlotStorage;
-import com.tom.storagemod.screen.AbstractStorageTerminalScreen;
+import com.tom.storagemod.gui.AbstractStorageTerminalScreen;
+import com.tom.storagemod.gui.StorageTerminalMenu;
+import com.tom.storagemod.gui.StorageTerminalMenu.SlotStorage;
+import com.tom.storagemod.util.StoredItemStack;
 
 import dev.travelboy.tomscreativecrafting.client.ClientState;
 import dev.travelboy.tomscreativecrafting.client.OrderScreen;
 import dev.travelboy.tomscreativecrafting.client.TerminalOverlay;
 import dev.travelboy.tomscreativecrafting.client.TerminalScreenAccess;
 import dev.travelboy.tomscreativecrafting.logistics.ItemKey;
+import dev.travelboy.tomscreativecrafting.mixin.StorageTerminalMenuAccessor;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -39,7 +39,7 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 	@Shadow
 	protected int slotIDUnderMouse;
 	@Shadow
-	protected EditBox searchField;
+	protected com.tom.storagemod.platform.PlatformEditBox searchField;
 	@Shadow
 	private boolean refreshItemList;
 
@@ -64,16 +64,16 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 		List<ItemStack> craftables = ClientState.craftables();
 		if (craftables.isEmpty())
 			return;
-		List<TerminalItemStack> sorted = tcc$menu().itemListClientSorted;
+		List<StoredItemStack> sorted = tcc$menu().itemListClientSorted;
 		var present = ItemKey.<Boolean>newMap();
-		for (TerminalItemStack s : tcc$menu().itemListClient)
+		for (StoredItemStack s : tcc$menu().itemListClient)
 			if (s != null && s.getStack() != null)
 				present.put(s.getStack(), true);
 		String search = searchField == null ? "" : searchField.getValue().trim().toLowerCase(Locale.ROOT);
 		for (ItemStack c : craftables) {
 			if (present.containsKey(c) || !tcc$matches(c, search))
 				continue;
-			sorted.add(new TerminalItemStack(c.copyWithCount(1), 0));
+			sorted.add(new StoredItemStack(c.copyWithCount(1), 0));
 		}
 	}
 
@@ -101,7 +101,7 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 	}
 
 	@WrapWithCondition(method = "drawSlot", at = @At(value = "INVOKE",
-		target = "Lcom/tom/storagemod/screen/AbstractStorageTerminalScreen;drawStackSize(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;JII)V"))
+		target = "Lcom/tom/storagemod/gui/AbstractStorageTerminalScreen;drawStackSize(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;JII)V"))
 	private boolean tcc$hideZeroForCraftables(AbstractStorageTerminalScreen<?> self, GuiGraphics g, Font font, long size, int x, int y, GuiGraphics g2, SlotStorage slot) {
 		return !(size == 0 && slot.stack != null && ClientState.isCraftable(slot.stack.getStack()));
 	}
@@ -112,7 +112,7 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 			TerminalOverlay.drawBadge(g, slot.xDisplayPosition, slot.yDisplayPosition, slot.stack.getQuantity() == 0);
 	}
 
-	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, remap = true)
 	private void tcc$orderOnClick(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
 		if (button != 0)
 			return;
@@ -122,7 +122,7 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 		// find the slot from the click position (slotIDUnderMouse is only updated while rendering)
 		AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
 		SlotStorage slot = null;
-		for (SlotStorage s : menu.storageSlotList) {
+		for (SlotStorage s : ((StorageTerminalMenuAccessor) menu).tcc$getStorageSlots()) {
 			int x = screen.getGuiLeft() + s.xDisplayPosition, y = screen.getGuiTop() + s.yDisplayPosition;
 			if (mouseX >= x - 1 && mouseY >= y - 1 && mouseX < x + 17 && mouseY < y + 17) {
 				slot = s;
@@ -140,7 +140,7 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 	/** Hovered terminal stack, for the tooltip hint. */
 	@Override
 	public ItemStack tcc$hoveredStack() {
-		if (slotIDUnderMouse < 0 || slotIDUnderMouse >= tcc$menu().storageSlotList.size())
+		if (slotIDUnderMouse < 0 || slotIDUnderMouse >= ((StorageTerminalMenuAccessor) tcc$menu()).tcc$getStorageSlots().size())
 			return ItemStack.EMPTY;
 		SlotStorage slot = tcc$menu().getSlotByID(slotIDUnderMouse);
 		return slot.stack == null ? ItemStack.EMPTY : slot.stack.getStack();

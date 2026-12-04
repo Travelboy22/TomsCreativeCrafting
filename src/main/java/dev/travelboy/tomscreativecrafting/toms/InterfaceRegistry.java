@@ -7,24 +7,24 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import com.tom.storagemod.block.entity.InventoryInterfaceBlockEntity;
+import com.tom.storagemod.tile.AbstractInventoryCableConnectorBlockEntity;
 
 import net.minecraft.world.level.Level;
 
-/** Loaded Tom's Inventory Interfaces, per level. Filled by InventoryInterfaceBlockEntityMixin. */
+/** Loaded Tom's Inventory Cable Connectors, per level. Filled by CableConnectorBlockEntityMixin. */
 public final class InterfaceRegistry {
-	private static final Map<Level, Set<InventoryInterfaceBlockEntity>> BY_LEVEL = new WeakHashMap<>();
+	private static final Map<Level, Set<AbstractInventoryCableConnectorBlockEntity>> BY_LEVEL = new WeakHashMap<>();
 
 	private InterfaceRegistry() {}
 
-	public static synchronized void add(InventoryInterfaceBlockEntity be) {
+	public static synchronized void add(AbstractInventoryCableConnectorBlockEntity be) {
 		if (be.getLevel() == null)
 			return;
 		BY_LEVEL.computeIfAbsent(be.getLevel(), $ -> Collections.newSetFromMap(new WeakHashMap<>())).add(be);
 	}
 
-	public static synchronized List<InventoryInterfaceBlockEntity> loaded(Level level) {
-		Set<InventoryInterfaceBlockEntity> set = BY_LEVEL.get(level);
+	public static synchronized List<AbstractInventoryCableConnectorBlockEntity> loaded(Level level) {
+		Set<AbstractInventoryCableConnectorBlockEntity> set = BY_LEVEL.get(level);
 		if (set == null)
 			return List.of();
 		set.removeIf(be -> be.isRemoved() || be.getLevel() != level);

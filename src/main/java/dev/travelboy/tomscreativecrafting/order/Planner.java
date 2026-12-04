@@ -52,7 +52,7 @@ public final class Planner {
 	public static FactoryPanelBehaviour gaugeFor(Collection<UUID> networks, ItemStack item) {
 		for (UUID net : networks)
 			for (FactoryPanelBehaviour g : GaugeRegistry.craftGauges(net))
-				if (ItemStack.isSameItemSameComponents(g.getFilter(), item))
+				if (ItemStack.isSameItemSameTags(g.getFilter(), item))
 					return g;
 		return null;
 	}
@@ -116,10 +116,10 @@ public final class Planner {
 
 		@Nullable
 		static FactoryPanelBehaviour subGauge(Ingredient in) {
-			if (CraftGauges.isCraftGauge(in.source()) && ItemStack.isSameItemSameComponents(in.source().getFilter(), in.item()))
+			if (CraftGauges.isCraftGauge(in.source()) && ItemStack.isSameItemSameTags(in.source().getFilter(), in.item()))
 				return in.source();
 			for (FactoryPanelBehaviour g : GaugeRegistry.craftGauges(in.network()))
-				if (ItemStack.isSameItemSameComponents(g.getFilter(), in.item()))
+				if (ItemStack.isSameItemSameTags(g.getFilter(), in.item()))
 					return g;
 			return null;
 		}

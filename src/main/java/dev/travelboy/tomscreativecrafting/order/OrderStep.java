@@ -6,9 +6,7 @@ import javax.annotation.Nullable;
 
 import dev.travelboy.tomscreativecrafting.logistics.GaugeKey;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -49,11 +47,11 @@ public class OrderStep {
 		return Math.max(0, batchesSent * perBatch - arrived);
 	}
 
-	public CompoundTag save(HolderLookup.Provider reg) {
+	public CompoundTag save() {
 		CompoundTag t = new CompoundTag();
-		t.put("Gauge", GaugeKey.CODEC.encodeStart(NbtOps.INSTANCE, gauge).getOrThrow());
+		t.put("Gauge", gauge.save());
 		t.putUUID("Network", network);
-		t.put("Output", output.save(reg));
+		t.put("Output", output.save(new CompoundTag()));
 		t.putInt("PerBatch", perBatch);
 		t.putInt("Total", batchesTotal);
 		t.putInt("Sent", batchesSent);
@@ -62,9 +60,9 @@ public class OrderStep {
 	}
 
 	@Nullable
-	public static OrderStep load(CompoundTag t, HolderLookup.Provider reg) {
-		GaugeKey key = GaugeKey.CODEC.parse(NbtOps.INSTANCE, t.get("Gauge")).result().orElse(null);
-		ItemStack out = ItemStack.parseOptional(reg, t.getCompound("Output"));
+	public static OrderStep load(CompoundTag t) {
+		GaugeKey key = GaugeKey.load(t.getCompound("Gauge"));
+		ItemStack out = ItemStack.of(t.getCompound("Output"));
 		if (key == null || out.isEmpty())
 			return null;
 		OrderStep s = new OrderStep(key, t.getUUID("Network"), out, t.getInt("PerBatch"));

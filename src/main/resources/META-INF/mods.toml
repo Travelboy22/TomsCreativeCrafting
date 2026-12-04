@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[4,)"
+loaderVersion="[47,)"
 license="MIT"
 
 [[mods]]
@@ -9,33 +9,30 @@ displayName="Tom's Creative Crafting"
 authors="Travelboy22"
 description='''Order items from a Tom's Simple Storage terminal and let Create's factory gauges craft them, using ingredients from your Tom's storage.'''
 
-[[mixins]]
-config="tomscreativecrafting.mixins.json"
+[[dependencies.tomscreativecrafting]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
 
 [[dependencies.tomscreativecrafting]]
-modId="neoforge"
-type="required"
-versionRange="[21.1.0,)"
-ordering="NONE"
-side="BOTH"
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="NONE"
+    side="BOTH"
 
 [[dependencies.tomscreativecrafting]]
-modId="minecraft"
-type="required"
-versionRange="[1.21.1]"
-ordering="NONE"
-side="BOTH"
+    modId="create"
+    mandatory=true
+    versionRange="[6.0.8,6.1)"
+    ordering="AFTER"
+    side="BOTH"
 
 [[dependencies.tomscreativecrafting]]
-modId="create"
-type="required"
-versionRange="[6.0.10,6.1)"
-ordering="AFTER"
-side="BOTH"
-
-[[dependencies.tomscreativecrafting]]
-modId="toms_storage"
-type="required"
-versionRange="[2.4.0,)"
-ordering="AFTER"
-side="BOTH"
+    modId="toms_storage"
+    mandatory=true
+    versionRange="[1.7.0,)"
+    ordering="AFTER"
+    side="BOTH"

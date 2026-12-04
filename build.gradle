@@ -1,13 +1,13 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.149'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.149'
 }
 
 version = "${mod_version}+${minecraft_version}"
 group = 'dev.travelboy.tomscreativecrafting'
 base.archivesName = mod_id
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 sourceSets {
     // Dev-only GameTests (runGameTestServer); never part of the mod jar.
@@ -15,6 +15,11 @@ sourceSets {
         compileClasspath += main.compileClasspath + main.output
         runtimeClasspath += main.runtimeClasspath + main.output
     }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
 }
 
 repositories {
@@ -28,9 +33,9 @@ repositories {
             includeGroup 'dev.engine-room.vanillin'
         }
     }
-    // Registrate (bundled inside Create's jar at runtime)
+    // Registrate (bundled inside Create's jar in normal installs)
     exclusiveContent {
-        forRepository { maven { name = 'Registrate'; url = 'https://mvn.devos.one/snapshots' } }
+        forRepository { maven { name = 'Registrate'; url = 'https://maven.tterrag.com' } }
         filter { includeGroup 'com.tterrag.registrate' }
     }
     // Tom's Simple Storage
@@ -41,25 +46,34 @@ repositories {
 }
 
 dependencies {
-    implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
-    implementation "net.createmod.ponder:ponder-neoforge:${ponder_version}"
-    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
-    runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
-    implementation "com.tterrag.registrate:Registrate:${registrate_version}"
-    implementation "maven.modrinth:toms-storage:${toms_storage_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    // MixinExtras: compiled against here; at runtime Create's jar provides it
+    compileOnly "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    annotationProcessor "io.github.llamalad7:mixinextras-common:${mixinextras_version}"
+    // mod* configurations remap the SRG-named jars to the dev mappings
+    modImplementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    modImplementation "net.createmod.ponder:Ponder-Forge-${minecraft_version}:${ponder_version}"
+    modCompileOnly "dev.engine-room.flywheel:flywheel-forge-api-${minecraft_version}:${flywheel_version}"
+    modRuntimeOnly "dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"
+    modImplementation "com.tterrag.registrate:Registrate:${registrate_version}"
+    modImplementation "maven.modrinth:toms-storage:${toms_storage_version}"
+    // Create and Flywheel use MixinExtras; Forge 1.20.1 does not ship it, Create's normal jar bundles it
+    runtimeOnly "io.github.llamalad7:mixinextras-forge:${mixinextras_version}"
 }
 
-neoForge {
-    version = project.neo_version
+legacyForge {
+    version = project.forge_version
     addModdingDependenciesTo sourceSets.gametest
 
     runs {
         client { client() }
-        server { server(); programArgument '--nogui'; gameDirectory = project.file('run-server') }
+        // tcc_dev.mixins.json (gametest source set): works around a dev-only Forge check in Tom's Storage, see TomsStorageModDevMixin
+        server { server(); programArgument '--nogui'; programArguments.addAll('--mixin.config', 'tcc_dev.mixins.json'); gameDirectory = project.file('run-server') }
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gametest
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'tomscreativecrafting'
+            programArguments.addAll('--mixin.config', 'tcc_dev.mixins.json')
+            systemProperty 'forge.enabledGameTestNamespaces', 'tomscreativecrafting'
         }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }
@@ -75,7 +89,13 @@ neoForge {
 tasks.named('processResources', ProcessResources).configure {
     def props = [mod_version: mod_version]
     inputs.properties props
-    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+    filesMatching('META-INF/mods.toml') { expand props }
+}
+
+jar {
+    manifest {
+        attributes('Implementation-Version': project.version, 'MixinConfigs': "${mod_id}.mixins.json")
+    }
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

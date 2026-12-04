@@ -16,7 +16,8 @@ import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlock;
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import com.tom.storagemod.Content;
 import com.tom.storagemod.block.AbstractStorageTerminalBlock;
-import com.tom.storagemod.block.entity.StorageTerminalBlockEntity;
+import com.tom.storagemod.block.InventoryCableConnectorBlock;
+import com.tom.storagemod.tile.StorageTerminalBlockEntity;
 
 import dev.travelboy.tomscreativecrafting.net.ServerHandlers;
 import dev.travelboy.tomscreativecrafting.order.CraftOrder;
@@ -34,14 +35,15 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Dev-only tests (not in the mod jar). Each test builds: chest ← Tom's Inventory Connector → Storage Terminal,
- * Tom's Inventory Interface ← Create Packager with a Stock Link, and factory gauges on the same Create network.
+ * cable → Tom's Inventory Cable Connector ← Create Packager with a Stock Link, and factory gauges on the same Create network.
  * Recipe used: 2 copper ingots → 1 lightning rod (address "factory"); for the chain test: 1 copper → 1 iron
  * nugget, 3 iron nuggets → 1 lightning rod.
  */
@@ -52,11 +54,18 @@ public class OrderGameTests {
 	private static final BlockPos CHEST = new BlockPos(1, 1, 2);
 	private static final BlockPos CONNECTOR = new BlockPos(2, 1, 2);
 	private static final BlockPos TERMINAL = new BlockPos(2, 1, 3);
-	private static final BlockPos INTERFACE = new BlockPos(3, 1, 2);
-	private static final BlockPos PACKAGER = new BlockPos(4, 1, 2);
-	private static final BlockPos LINK = new BlockPos(4, 2, 2);
+	private static final BlockPos CABLE = new BlockPos(3, 1, 2);
+	private static final BlockPos INTERFACE = new BlockPos(4, 1, 2);
+	private static final BlockPos PACKAGER = new BlockPos(5, 1, 2);
+	private static final BlockPos LINK = new BlockPos(5, 2, 2);
 	private static final BlockPos GAUGES = new BlockPos(8, 1, 2);
 	private static final BlockPos GAUGES2 = new BlockPos(9, 1, 2);
+
+	/** GameTestHelper#assertValueEqual does not exist on 1.20.1. */
+	private static void eq(GameTestHelper h, Object actual, Object expected, String what) {
+		if (!java.util.Objects.equals(actual, expected))
+			throw new net.minecraft.gametest.framework.GameTestAssertException(what + ": expected " + expected + ", got " + actual);
+	}
 
 	private record Rig(GameTestHelper h, UUID net) {
 		static Rig build(GameTestHelper h, boolean withLink) {
@@ -66,7 +75,11 @@ public class OrderGameTests {
 			h.setBlock(CHEST, Blocks.CHEST);
 			h.setBlock(CONNECTOR, Content.connector.get());
 			h.setBlock(TERMINAL, Content.terminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
-			h.setBlock(INTERFACE, Content.invInterface.get());
+			h.setBlock(CABLE, Content.invCable.get());
+			// the cable connector faces up into air, so it links nothing and exposes the whole network to the packager
+			h.setBlock(INTERFACE, Content.invCableConnector.get().defaultBlockState().setValue(InventoryCableConnectorBlock.FACING, Direction.UP));
+			for (BlockPos p : new BlockPos[] { CONNECTOR, TERMINAL, CABLE, INTERFACE })
+				h.setBlock(p, Block.updateFromNeighbourShapes(h.getBlockState(p), h.getLevel(), h.absolutePos(p)));
 			UUID net = UUID.randomUUID();
 			if (withLink) {
 				h.setBlock(PACKAGER, AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.EAST));
@@ -117,7 +130,7 @@ public class OrderGameTests {
 			Container c = chest();
 			for (int i = 0; i < c.getContainerSize() && count > 0; i++) {
 				if (c.getItem(i).isEmpty()) {
-					int n = Math.min(count, item.getDefaultMaxStackSize());
+					int n = Math.min(count, item.getMaxStackSize());
 					c.setItem(i, new ItemStack(item, n));
 					count -= n;
 				}
@@ -159,7 +172,7 @@ public class OrderGameTests {
 		}
 	}
 
-	/** The terminal finds the Create network through interface → packager → stock link and lists the gauge's item. */
+	/** The terminal finds the Create network through cable connector → packager → stock link and lists the gauge's item. */
 	@GameTest(template = T, timeoutTicks = 200)
 	public static void terminalListsGaugeRecipes(GameTestHelper h) {
 		Rig rig = Rig.build(h, true);
@@ -171,7 +184,7 @@ public class OrderGameTests {
 		});
 	}
 
-	/** Without a packager and stock link on the interface the terminal lists nothing. */
+	/** Without a packager and stock link on the cable connector the terminal lists nothing. */
 	@GameTest(template = T, timeoutTicks = 200)
 	public static void noLinkNoCraftables(GameTestHelper h) {
 		Rig rig = Rig.build(h, false);
@@ -197,12 +210,12 @@ public class OrderGameTests {
 		h.onEachTick(() -> {
 			if (order[0] == null && rig.seesCraftable(Items.LIGHTNING_ROD)) {
 				order[0] = rig.order(Items.LIGHTNING_ROD, 2);
-				h.assertValueEqual(order[0].steps.size(), 1, "steps");
-				h.assertValueEqual(order[0].top().batchesTotal, 2, "batches");
+				eq(h, order[0].steps.size(), 1, "steps");
+				eq(h, order[0].top().batchesTotal, 2, "batches");
 			}
 			if (order[0] != null && !returned[0] && rig.count(Items.COPPER_INGOT) == 2) {
 				// the "factory" delivers the products back into Tom's storage
-				h.assertValueEqual(order[0].top().batchesSent, 2, "batches sent");
+				eq(h, order[0].top().batchesSent, 2, "batches sent");
 				h.assertTrue(order[0].state == CraftOrder.State.RUNNING, "order finished before delivery");
 				returned[0] = true;
 				rig.put(Items.LIGHTNING_ROD, 2);
@@ -211,8 +224,8 @@ public class OrderGameTests {
 		h.succeedWhen(() -> {
 			h.assertTrue(returned[0], "ingredients never left storage");
 			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString());
-			h.assertValueEqual(order[0].delivered(), 2, "delivered");
-			h.assertValueEqual(rig.count(Items.COPPER_INGOT), 2, "copper left");
+			eq(h, order[0].delivered(), 2, "delivered");
+			eq(h, rig.count(Items.COPPER_INGOT), 2, "copper left");
 		});
 	}
 
@@ -231,8 +244,8 @@ public class OrderGameTests {
 				placedAt[0] = h.getTick();
 			}
 			if (order[0] != null && !refilled[0] && h.getTick() - placedAt[0] > 60) {
-				h.assertValueEqual(order[0].top().batchesSent, 0, "sent without ingredients");
-				h.assertValueEqual(rig.count(Items.COPPER_INGOT), 1, "copper taken early");
+				eq(h, order[0].top().batchesSent, 0, "sent without ingredients");
+				eq(h, rig.count(Items.COPPER_INGOT), 1, "copper taken early");
 				h.assertTrue(order[0].status.getString().contains("Copper"), "status should name copper: " + order[0].status.getString());
 				refilled[0] = true;
 				rig.put(Items.COPPER_INGOT, 3);
@@ -240,8 +253,8 @@ public class OrderGameTests {
 		});
 		h.succeedWhen(() -> {
 			h.assertTrue(refilled[0], "not refilled yet");
-			h.assertValueEqual(order[0].top().batchesSent, 1, "batches sent after refill");
-			h.assertValueEqual(rig.count(Items.COPPER_INGOT), 2, "copper left");
+			eq(h, order[0].top().batchesSent, 1, "batches sent after refill");
+			eq(h, rig.count(Items.COPPER_INGOT), 2, "copper left");
 		});
 	}
 
@@ -261,12 +274,12 @@ public class OrderGameTests {
 			Planner.Plan plan = Planner.plan(rig.terminalNetworks(), new ItemStack(Items.LIGHTNING_ROD), 2);
 			h.assertTrue(plan.craftable(), "not craftable");
 			List<OrderStep> steps = plan.steps();
-			h.assertValueEqual(steps.size(), 2, "steps");
+			eq(h, steps.size(), 2, "steps");
 			h.assertTrue(steps.get(0).output.is(Items.IRON_NUGGET), "nuggets must come first");
 			// 6 nuggets needed, 1 in stock → 5 crafted from 5 copper, but only 4 copper → 1 missing
-			h.assertValueEqual(steps.get(0).batchesTotal, 5, "nugget batches");
-			h.assertValueEqual(steps.get(1).batchesTotal, 2, "rod batches");
-			h.assertValueEqual(plan.missing().getOrDefault(new ItemStack(Items.COPPER_INGOT), 0), 1, "missing copper");
+			eq(h, steps.get(0).batchesTotal, 5, "nugget batches");
+			eq(h, steps.get(1).batchesTotal, 2, "rod batches");
+			eq(h, plan.missing().getOrDefault(new ItemStack(Items.COPPER_INGOT), 0), 1, "missing copper");
 		});
 	}
 
@@ -280,14 +293,14 @@ public class OrderGameTests {
 			CraftOrder o = rig.order(Items.LIGHTNING_ROD, 5);
 			o.top().batchesSent = 3;
 			o.top().arrived = 2;
-			CompoundTag tag = rig.orders().save(new CompoundTag(), h.getLevel().registryAccess());
-			OrderManager loaded = OrderManager.load(tag, h.getLevel().registryAccess());
+			CompoundTag tag = rig.orders().save(new CompoundTag());
+			OrderManager loaded = OrderManager.load(tag);
 			CraftOrder back = loaded.all().stream().filter(x -> x.id == o.id).findFirst().orElseThrow();
-			h.assertValueEqual(back.amount, 5, "amount");
+			eq(h, back.amount, 5, "amount");
 			h.assertTrue(back.item.is(Items.LIGHTNING_ROD), "item");
-			h.assertValueEqual(back.top().batchesSent, 3, "sent");
-			h.assertValueEqual(back.top().arrived, 2, "arrived");
-			h.assertValueEqual(back.top().gauge, o.top().gauge, "gauge");
+			eq(h, back.top().batchesSent, 3, "sent");
+			eq(h, back.top().arrived, 2, "arrived");
+			eq(h, back.top().gauge, o.top().gauge, "gauge");
 			h.assertTrue(back.networks.contains(rig.net), "networks");
 			rig.orders().cancel(o.id, Set.of(rig.net), h.getLevel().getGameTime());
 		});
