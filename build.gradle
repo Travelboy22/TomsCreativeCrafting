@@ -59,6 +59,9 @@ dependencies {
     modImplementation "maven.modrinth:toms-storage:${toms_storage_version}"
     // Patchouli: required at runtime for the Logistics Ledger (a data-only book; no code uses its API)
     modRuntimeOnly "maven.modrinth:patchouli:${patchouli_version}"
+    // Create: Factory Logistics overwrites the packager send path; test against it with -Pcfl=true
+    if (project.hasProperty('cfl') && project.cfl == 'true')
+        modRuntimeOnly "maven.modrinth:create_factory_logistics:${cfl_version}"
     // Create and Flywheel use MixinExtras; Forge 1.20.1 does not ship it, Create's normal jar bundles it
     runtimeOnly "io.github.llamalad7:mixinextras-forge:${mixinextras_version}"
 }

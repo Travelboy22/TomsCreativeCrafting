@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -17,6 +18,7 @@ import com.simibubi.create.content.logistics.packagerLink.RequestPromiseQueue;
 import dev.travelboy.tomscreativecrafting.Config;
 import dev.travelboy.tomscreativecrafting.logistics.CraftGauges;
 import dev.travelboy.tomscreativecrafting.logistics.CraftGauges.FireResult;
+import dev.travelboy.tomscreativecrafting.logistics.FactoryLogisticsCompat;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -182,6 +184,38 @@ public class OrderManager extends SavedData {
 
 	/** Called (via mixin) when items enter a Create network's storage while promises are open. */
 	public static void onItemEntered(RequestPromiseQueue queue, ItemStack stack, int amount) {
+		// With Create: Factory Logistics, arrivals come from onPackagerArrivals instead (see FactoryLogisticsCompat)
+		if (FactoryLogisticsCompat.active())
+			return;
+		count(amount, s -> ItemStack.isSameItemSameTags(s.output, stack) && Create.LOGISTICS.getQueuedPromises(s.network) == queue);
+	}
+
+	/**
+	 * Outputs that running orders still wait for on this network. Used with Create: Factory Logistics, whose
+	 * packagers do not report arrivals the way Create's do.
+	 */
+	public static List<ItemStack> awaited(UUID network) {
+		OrderManager m = current;
+		if (m == null)
+			return List.of();
+		List<ItemStack> out = new ArrayList<>();
+		for (CraftOrder o : m.orders) {
+			if (o.state != CraftOrder.State.RUNNING)
+				continue;
+			for (OrderStep s : o.steps)
+				if (s.inFlightItems() > 0 && s.network.equals(network)
+					&& out.stream().noneMatch(i -> ItemStack.isSameItemSameTags(i, s.output)))
+					out.add(s.output);
+		}
+		return out;
+	}
+
+	/** A packager on this network found more of an awaited item in its inventory than at its last scan. */
+	public static void onPackagerArrivals(UUID network, ItemStack stack, int amount) {
+		count(amount, s -> s.network.equals(network) && ItemStack.isSameItemSameTags(s.output, stack));
+	}
+
+	private static void count(int amount, Predicate<OrderStep> matches) {
 		OrderManager m = current;
 		if (m == null || amount <= 0)
 			return;
@@ -191,10 +225,8 @@ public class OrderManager extends SavedData {
 			for (OrderStep s : o.steps) {
 				if (amount <= 0)
 					return;
-				if (!ItemStack.isSameItemSameTags(s.output, stack))
-					continue;
 				int open = s.inFlightItems();
-				if (open <= 0 || Create.LOGISTICS.getQueuedPromises(s.network) != queue)
+				if (open <= 0 || !matches.test(s))
 					continue;
 				int take = Math.min(open, amount);
 				s.arrived += take;

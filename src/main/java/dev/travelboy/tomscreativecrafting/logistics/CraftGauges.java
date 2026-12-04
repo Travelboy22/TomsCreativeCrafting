@@ -100,25 +100,41 @@ public final class CraftGauges {
 				.map(stack -> new BigItemStack(stack.copyWithCount(1)))
 				.toList());
 
-		List<Multimap<PackagerBlockEntity, PackagingRequest>> requests = new ArrayList<>();
+		boolean generic = FactoryLogisticsCompat.active();
+		List<Multimap<?, ?>> requests = new ArrayList<>();
 		for (Map.Entry<UUID, List<BigItemStack>> e : perNetwork.entrySet()) {
 			PackageOrderWithCrafts order = new PackageOrderWithCrafts(new PackageOrder(new ArrayList<>(e.getValue())),
 				context.orderedCrafts());
-			requests.add(LogisticsManager.findPackagersForRequest(e.getKey(), order, null, g.recipeAddress));
+			requests.add(generic ? FactoryLogisticsCompat.find(e.getKey(), order, g.recipeAddress)
+				: LogisticsManager.findPackagersForRequest(e.getKey(), order, null, g.recipeAddress));
 		}
-		for (Multimap<PackagerBlockEntity, PackagingRequest> r : requests) {
+		for (Multimap<?, ?> r : requests) {
 			if (r.isEmpty())
 				return new FireResult.Broken("route");
-			for (PackagerBlockEntity packager : r.keySet())
-				if (packager.isTooBusyFor(RequestType.RESTOCK))
-					return new FireResult.Busy();
+			if (generic ? FactoryLogisticsCompat.tooBusy(r) : tooBusy(r))
+				return new FireResult.Busy();
 		}
-		for (Multimap<PackagerBlockEntity, PackagingRequest> r : requests)
-			LogisticsManager.performPackageRequests(r);
+		for (Multimap<?, ?> r : requests)
+			if (generic)
+				FactoryLogisticsCompat.perform(r);
+			else
+				LogisticsManager.performPackageRequests(cast(r));
 
 		RequestPromiseQueue promises = Create.LOGISTICS.getQueuedPromises(g.network);
 		if (promises != null)
 			promises.add(new RequestPromise(new BigItemStack(g.getFilter().copyWithCount(1), g.recipeOutput * batches)));
 		return new FireResult.Sent(batches);
+	}
+
+	private static boolean tooBusy(Multimap<?, ?> r) {
+		for (Object packager : r.keySet())
+			if (((PackagerBlockEntity) packager).isTooBusyFor(RequestType.RESTOCK))
+				return true;
+		return false;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static Multimap<PackagerBlockEntity, PackagingRequest> cast(Multimap<?, ?> r) {
+		return (Multimap<PackagerBlockEntity, PackagingRequest>) r;
 	}
 }
