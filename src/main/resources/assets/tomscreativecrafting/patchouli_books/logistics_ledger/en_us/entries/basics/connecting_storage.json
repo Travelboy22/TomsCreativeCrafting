@@ -1,0 +1,23 @@
+{
+  "name": "Connecting Storage",
+  "icon": "toms_storage:ts.inventory_cable_connector",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "toms_storage:ts.inventory_cable_connector",
+      "text": "Place an Inventory Cable Connector on your storage cables, facing away from where the packager will go, for example into the air. A cable connector shows the whole network to the blocks around it."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:packager",
+      "text": "Put a Packager against the cable connector, but not on the side it faces. It now packs items straight out of your storage and unpacks anything sent to it back in."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:stock_link",
+      "text": "Finally, tune a Stock Link to your factory's logistics network and place it on the packager. From now on your storage counts as stock for that network."
+    }
+  ]
+}

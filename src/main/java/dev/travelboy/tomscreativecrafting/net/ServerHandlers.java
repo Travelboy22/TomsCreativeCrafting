@@ -55,6 +55,7 @@ public final class ServerHandlers {
 			OrderManager.PlaceResult r = m.place(player.getUUID(), player.getGameProfile().getName(), nets, p.item(), p.amount(),
 				player.server.overworld().getGameTime());
 			if (r instanceof OrderManager.PlaceResult.Placed placed) {
+				dev.travelboy.tomscreativecrafting.book.LogisticsTrigger.fire(player, "order_placed");
 				Network.sendTo(player, new Payloads.OrderResult(true, Component.translatable(
 					"tomscreativecrafting.order.placed", placed.order().amount, placed.order().item.getHoverName())));
 			} else if (r instanceof OrderManager.PlaceResult.Failed f) {

@@ -44,6 +44,8 @@ public abstract class StorageTerminalMenuMixin {
 		if (key.equals(tcc$lastSent))
 			return;
 		tcc$lastSent = key;
+		if (!items.isEmpty())
+			dev.travelboy.tomscreativecrafting.book.LogisticsTrigger.fire(player, "terminal_linked");
 		Network.sendTo(player, new Payloads.Craftables(((StorageTerminalMenu) (Object) this).containerId, items));
 	}
 }

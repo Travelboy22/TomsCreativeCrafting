@@ -1,0 +1,21 @@
+{
+  "name": "Factory Gauges",
+  "icon": "create:factory_gauge",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:factory_gauge",
+      "text": "Set up your gauges as you normally would: the item the gauge makes, its ingredient connections, how many items one batch makes, and the address the ingredients are sent to."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Every gauge on the linked network that has a complete recipe can take orders. A gauge without ingredients or without an address is only a stock display and cannot be ordered from.$(br2)Make sure the finished items travel back to the packager on your storage, so they are unpacked where the terminal can see them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Gauges keep their usual job. A gauge set to keep 64 in stock still does that. Orders are extra work on top, and they never lower what the gauge keeps in stock on its own."
+    }
+  ]
+}

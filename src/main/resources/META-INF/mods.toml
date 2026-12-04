@@ -30,6 +30,14 @@ description='''Order items from a Tom's Simple Storage terminal and let Create's
     ordering="AFTER"
     side="BOTH"
 
+# Patchouli: the Logistics Ledger guide book
+[[dependencies.tomscreativecrafting]]
+    modId="patchouli"
+    mandatory=true
+    versionRange="[1.20.1-84,)"
+    ordering="NONE"
+    side="BOTH"
+
 [[dependencies.tomscreativecrafting]]
     modId="toms_storage"
     mandatory=true

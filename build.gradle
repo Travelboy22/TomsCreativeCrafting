@@ -57,6 +57,8 @@ dependencies {
     modRuntimeOnly "dev.engine-room.flywheel:flywheel-forge-${minecraft_version}:${flywheel_version}"
     modImplementation "com.tterrag.registrate:Registrate:${registrate_version}"
     modImplementation "maven.modrinth:toms-storage:${toms_storage_version}"
+    // Patchouli: required at runtime for the Logistics Ledger (a data-only book; no code uses its API)
+    modRuntimeOnly "maven.modrinth:patchouli:${patchouli_version}"
     // Create and Flywheel use MixinExtras; Forge 1.20.1 does not ship it, Create's normal jar bundles it
     runtimeOnly "io.github.llamalad7:mixinextras-forge:${mixinextras_version}"
 }

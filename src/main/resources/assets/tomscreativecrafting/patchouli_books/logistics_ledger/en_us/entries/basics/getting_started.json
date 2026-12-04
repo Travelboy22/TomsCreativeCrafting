@@ -1,0 +1,21 @@
+{
+  "name": "Getting Started",
+  "icon": "minecraft:book",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Tom's Simple Storage keeps your items. Create's factory gauges know how to make things. This ledger joins the two: you order an item at a storage terminal, the gauges send for the ingredients, and the finished goods come back into storage."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You need three things:$(li)a storage network with a terminal,$(li)a Create packager with a stock link that can reach that storage,$(li)factory gauges with recipes on the same logistics network.$(br2)The next entries cover each one. No new blocks are needed."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "tomscreativecrafting:logistics_ledger",
+      "text": "A book and any factory gauge, stock link, packager or Tom's terminal. The item you use stays in the crafting grid."
+    }
+  ]
+}
