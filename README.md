@@ -32,6 +32,8 @@ Server config `tomscreativecrafting-server.toml`: request interval, batches per 
 - Tom's Simple Storage 2.4 or later
 - [Patchouli](https://modrinth.com/mod/patchouli), for the guide book
 
+Works with [Create: Factory Logistics](https://modrinth.com/mod/create_factory_logistics). That mod replaces how packagers send requests, so when it is installed, orders go through its request path instead of Create's.
+
 ## Building
 
 You need Java 21 or newer. Gradle downloads a matching JDK automatically if none is installed.
@@ -43,6 +45,8 @@ You need Java 21 or newer. Gradle downloads a matching JDK automatically if none
 The mod jar is written to `build/libs/`. `./gradlew runClient` starts a development client with the mod.
 
 `./gradlew runGameTestServer` runs the automated tests: the terminal finding gauge recipes, a full order (ingredients leave Tom's storage, products come back), waiting for missing ingredients, sub-component planning and saving orders.
+
+`./gradlew runGameTestServer -Pcfl=true` runs the same tests with Create: Factory Logistics installed.
 
 ## License
 

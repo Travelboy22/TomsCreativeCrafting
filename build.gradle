@@ -49,6 +49,9 @@ dependencies {
     implementation "maven.modrinth:toms-storage:${toms_storage_version}"
     // Patchouli: required at runtime for the Logistics Ledger (a data-only book; no code uses its API)
     runtimeOnly "maven.modrinth:patchouli:${patchouli_version}"
+    // Create: Factory Logistics overwrites the packager send path; test against it with -Pcfl=true
+    if (project.hasProperty('cfl') && project.cfl == 'true')
+        runtimeOnly "maven.modrinth:create_factory_logistics:${cfl_version}"
 }
 
 neoForge {
