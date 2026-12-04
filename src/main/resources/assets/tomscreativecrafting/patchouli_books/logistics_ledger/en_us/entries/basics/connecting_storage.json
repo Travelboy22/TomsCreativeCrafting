@@ -1,0 +1,23 @@
+{
+  "name": "Connecting Storage",
+  "icon": "toms_storage:inventory_interface",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "toms_storage:inventory_interface",
+      "text": "Place an Inventory Interface on your storage network, next to the Inventory Connector or anywhere on its cables. It shows the whole network to the blocks around it."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:packager",
+      "text": "Put a Packager against the interface. It now packs items straight out of your storage and unpacks anything sent to it back in."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:stock_link",
+      "text": "Finally, tune a Stock Link to your factory's logistics network and place it on the packager. From now on your storage counts as stock for that network."
+    }
+  ]
+}

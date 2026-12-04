@@ -35,5 +35,15 @@
   "tomscreativecrafting.status.gauge_changed": "Gauge for %s no longer has this recipe",
   "tomscreativecrafting.status.broken_gauge": "Gauge for %s has no complete recipe",
   "tomscreativecrafting.status.broken_source": "An ingredient gauge for %s is not loaded",
-  "tomscreativecrafting.status.broken_route": "No packager can send the ingredients for %s"
+  "tomscreativecrafting.status.broken_route": "No packager can send the ingredients for %s",
+  "advancements.tomscreativecrafting.root.title": "Logistics",
+  "advancements.tomscreativecrafting.root.description": "Get hold of a factory gauge, stock link, packager or Tom's terminal",
+  "advancements.tomscreativecrafting.terminal_linked.title": "Storage Meets Factory",
+  "advancements.tomscreativecrafting.terminal_linked.description": "Open a storage terminal that reaches a Create factory",
+  "advancements.tomscreativecrafting.order_placed.title": "Purchase Order",
+  "advancements.tomscreativecrafting.order_placed.description": "Order an item from a storage terminal",
+  "advancements.tomscreativecrafting.order_done.title": "Delivered",
+  "advancements.tomscreativecrafting.order_done.description": "Have an order completed by your factory",
+  "advancements.tomscreativecrafting.sub_components.title": "Production Line",
+  "advancements.tomscreativecrafting.sub_components.description": "Complete an order that had to make its own parts first"
 }

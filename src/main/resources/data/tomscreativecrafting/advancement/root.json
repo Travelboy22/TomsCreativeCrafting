@@ -1,0 +1,18 @@
+{
+  "display": {
+    "icon": { "id": "create:factory_gauge" },
+    "title": { "translate": "advancements.tomscreativecrafting.root.title" },
+    "description": { "translate": "advancements.tomscreativecrafting.root.description" },
+    "background": "minecraft:textures/block/spruce_planks.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "piece": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [ { "items": "#tomscreativecrafting:guide_catalysts" } ]
+      }
+    }
+  }
+}

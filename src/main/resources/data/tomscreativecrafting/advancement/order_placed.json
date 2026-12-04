@@ -1,0 +1,16 @@
+{
+  "parent": "tomscreativecrafting:terminal_linked",
+  "display": {
+    "icon": { "id": "minecraft:writable_book" },
+    "title": { "translate": "advancements.tomscreativecrafting.order_placed.title" },
+    "description": { "translate": "advancements.tomscreativecrafting.order_placed.description" },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "tomscreativecrafting:logistics",
+      "conditions": { "event": "order_placed" }
+    }
+  }
+}

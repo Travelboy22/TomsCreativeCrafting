@@ -124,6 +124,10 @@ public class OrderManager extends SavedData {
 			o.finishedAt = now;
 			o.status = Component.translatable("tomscreativecrafting.status.done");
 			setDirty();
+			net.minecraft.server.level.ServerPlayer owner = server.getPlayerList().getPlayer(o.owner);
+			dev.travelboy.tomscreativecrafting.book.LogisticsTrigger.fire(owner, "order_done");
+			if (o.steps.size() > 1)
+				dev.travelboy.tomscreativecrafting.book.LogisticsTrigger.fire(owner, "sub_components");
 			return;
 		}
 		int maxPerRequest = Config.MAX_BATCHES_PER_REQUEST.get();

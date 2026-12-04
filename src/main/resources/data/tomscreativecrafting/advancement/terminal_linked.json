@@ -1,0 +1,16 @@
+{
+  "parent": "tomscreativecrafting:root",
+  "display": {
+    "icon": { "id": "toms_storage:storage_terminal" },
+    "title": { "translate": "advancements.tomscreativecrafting.terminal_linked.title" },
+    "description": { "translate": "advancements.tomscreativecrafting.terminal_linked.description" },
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "event": {
+      "trigger": "tomscreativecrafting:logistics",
+      "conditions": { "event": "terminal_linked" }
+    }
+  }
+}

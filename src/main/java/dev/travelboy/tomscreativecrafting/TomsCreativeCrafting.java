@@ -23,6 +23,7 @@ public class TomsCreativeCrafting {
 	public TomsCreativeCrafting(IEventBus modBus, ModContainer container) {
 		container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
 		modBus.addListener(TomsCreativeCrafting::registerPayloads);
+		dev.travelboy.tomscreativecrafting.book.LedgerBook.register(modBus);
 		NeoForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverTick);
 		NeoForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverStopped);
 	}

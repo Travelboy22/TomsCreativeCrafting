@@ -292,4 +292,21 @@ public class OrderGameTests {
 			rig.orders().cancel(o.id, Set.of(rig.net), h.getLevel().getGameTime());
 		});
 	}
+
+	/** Book + factory gauge makes the Logistics Ledger, and the gauge stays in the grid. */
+	@GameTest(template = T)
+	public static void ledgerRecipeKeepsCatalyst(GameTestHelper h) {
+		var input = net.minecraft.world.item.crafting.CraftingInput.of(2, 1,
+			List.of(new ItemStack(Items.BOOK), AllBlocks.FACTORY_GAUGE.asStack()));
+		var recipe = h.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, h.getLevel())
+			.orElseThrow(() -> new net.minecraft.gametest.framework.GameTestAssertException("no recipe for book + gauge"));
+		ItemStack result = recipe.value().assemble(input, h.getLevel().registryAccess());
+		h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(result.getItem()).toString().equals("patchouli:guide_book"),
+			"result is " + result);
+		h.assertTrue(result.getComponentsPatch().toString().contains("tomscreativecrafting:logistics_ledger"), "book id: " + result.getComponentsPatch());
+		var remaining = recipe.value().getRemainingItems(input);
+		h.assertTrue(remaining.get(0).isEmpty(), "book must be used up");
+		h.assertTrue(AllBlocks.FACTORY_GAUGE.isIn(remaining.get(1)), "gauge must stay, got " + remaining.get(1));
+		h.succeed();
+	}
 }

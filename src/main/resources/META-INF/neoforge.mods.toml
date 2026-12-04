@@ -33,6 +33,14 @@ versionRange="[6.0.10,6.1)"
 ordering="AFTER"
 side="BOTH"
 
+# Patchouli: the Logistics Ledger guide book
+[[dependencies.tomscreativecrafting]]
+modId="patchouli"
+type="required"
+versionRange="[1.21.1-92-NEOFORGE,)"
+ordering="NONE"
+side="BOTH"
+
 [[dependencies.tomscreativecrafting]]
 modId="toms_storage"
 type="required"

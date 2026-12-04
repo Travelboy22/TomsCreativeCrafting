@@ -47,6 +47,8 @@ dependencies {
     runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
     implementation "com.tterrag.registrate:Registrate:${registrate_version}"
     implementation "maven.modrinth:toms-storage:${toms_storage_version}"
+    // Patchouli: required at runtime for the Logistics Ledger (a data-only book; no code uses its API)
+    runtimeOnly "maven.modrinth:patchouli:${patchouli_version}"
 }
 
 neoForge {
