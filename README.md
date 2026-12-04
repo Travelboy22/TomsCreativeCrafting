@@ -1,0 +1,46 @@
+# Tom's Creative Crafting (NeoForge 1.21.1)
+
+Order items from a [Tom's Simple Storage](https://modrinth.com/mod/toms-storage) terminal and let [Create](https://modrinth.com/mod/create)'s factory gauges craft them, using the ingredients in your Tom's storage.
+
+This is the **Minecraft 1.21.1 / NeoForge** version, on the `1.21.1` branch. The Forge 1.20.1 version is on the [`1.20.1` branch](../../tree/1.20.1).
+
+## How to set it up
+
+1. Put a Tom's **Inventory Interface** on your storage network (next to the Inventory Connector or on its cables).
+2. Place a Create **Packager** against the interface and a **Stock Link** on the packager. Your Tom's storage is now part of that Create logistics network, so factory gauges can take ingredients from it.
+3. Set up factory gauges on the same network as usual: a recipe, ingredient connections and an address. Route the finished items back to the packager on the interface, so they are unpacked into Tom's storage.
+
+No new blocks or recipes are needed.
+
+## Features
+
+- **Craftables in the terminal:** everything a factory gauge on the linked network can make shows up in Tom's Storage and Crafting Terminals. Items you have none of are dimmed and marked *Craft*. Items in stock get a small **+**.
+- **Ordering:** click a craftable item (Ctrl-click if it is in stock), choose an amount and confirm. The order screen first shows what will be crafted, what is taken from storage and what is missing.
+- **Sub-components:** if an ingredient is short and another gauge can make it, that gauge crafts it first.
+- **Orders list:** the factory-gauge button left of the terminal opens the orders of that network, with progress, the current status (missing items, packager busy, gauge not loaded, waiting for delivery), who ordered and a cancel button. All players on the network see the same list.
+- **Gauges keep working:** their normal "keep in stock" targets still apply. Orders come on top.
+- **Multiplayer and restarts:** orders are kept on the server and saved with the world.
+
+Server config `tomscreativecrafting-server.toml`: request interval, batches per request, batches in flight, crafting depth, largest order and orders per network.
+
+## Requirements
+
+- Minecraft 1.21.1 with NeoForge 21.1
+- Create 6.0.10 or later 6.0.x
+- Tom's Simple Storage 2.4 or later
+
+## Building
+
+You need Java 21 or newer. Gradle downloads a matching JDK automatically if none is installed.
+
+```sh
+./gradlew build
+```
+
+The mod jar is written to `build/libs/`. `./gradlew runClient` starts a development client with the mod.
+
+`./gradlew runGameTestServer` runs the automated tests: the terminal finding gauge recipes, a full order (ingredients leave Tom's storage, products come back), waiting for missing ingredients, sub-component planning and saving orders.
+
+## License
+
+[MIT](LICENSE) © 2026 Travelboy22

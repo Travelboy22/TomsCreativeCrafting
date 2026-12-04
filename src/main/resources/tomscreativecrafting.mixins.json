@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.travelboy.tomscreativecrafting.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FactoryPanelBehaviourMixin",
+    "InventoryInterfaceBlockEntityMixin",
+    "RequestPromiseQueueMixin",
+    "StorageTerminalMenuAccessor",
+    "StorageTerminalMenuMixin"
+  ],
+  "client": [
+    "client.AbstractStorageTerminalScreenMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
