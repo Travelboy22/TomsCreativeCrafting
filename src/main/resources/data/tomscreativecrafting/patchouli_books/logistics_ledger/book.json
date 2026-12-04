@@ -5,8 +5,17 @@
   "use_resource_pack": true,
   "dont_generate_book": true,
   "show_progress": true,
-  "model": "patchouli:book_cyan",
-  "book_texture": "patchouli:textures/gui/book_cyan.png",
+  "model": "tomscreativecrafting:logistics_ledger",
+  "book_texture": "patchouli:textures/gui/book_brown.png",
   "version": 1,
-  "custom_book_item": "patchouli:guide_book{\"patchouli:book\":\"tomscreativecrafting:logistics_ledger\"}"
+  "custom_book_item": "patchouli:guide_book{\"patchouli:book\":\"tomscreativecrafting:logistics_ledger\"}",
+  "nameplate_color": "F2C75C",
+  "header_color": "4A3418",
+  "link_color": "8C5A1E",
+  "link_hover_color": "C4923A",
+  "progress_bar_color": "C4923A",
+  "progress_bar_background": "5A4E44",
+  "macros": {
+    "$(item)": "$(#8c5a1e)"
+  }
 }
