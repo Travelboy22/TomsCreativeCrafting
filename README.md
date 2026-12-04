@@ -21,6 +21,7 @@ No new blocks or recipes are needed.
 - **Gauges keep working:** their normal "keep in stock" targets still apply. Orders come on top.
 - **Multiplayer and restarts:** orders are kept on the server and saved with the world.
 
+- **Ponder scenes:** hold W over Tom's Inventory Interface or Inventory Connector, a Tom's terminal, or Create's factory gauge to see how the storage joins a Create network and how an order goes through the factory. They are grouped under the *Tom's Creative Crafting* Ponder tag.
 - **Guide book:** the *Logistics Ledger* (Patchouli) explains the setup and opens further entries as you link a terminal, place orders and finish them. Craft it from a book and a factory gauge, stock link, packager or Tom's terminal; that item stays in the crafting grid. The catalysts are the item tag `tomscreativecrafting:guide_catalysts`.
 
 Server config `tomscreativecrafting-server.toml`: request interval, batches per request, batches in flight, crafting depth, largest order and orders per network.
