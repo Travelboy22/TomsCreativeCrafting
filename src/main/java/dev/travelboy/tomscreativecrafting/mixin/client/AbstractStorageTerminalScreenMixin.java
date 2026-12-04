@@ -114,13 +114,22 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void tcc$orderOnClick(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (slotIDUnderMouse < 0 || button != 0)
+		if (button != 0)
 			return;
 		StorageTerminalMenu menu = tcc$menu();
-		if (!menu.getCarried().isEmpty() || slotIDUnderMouse >= menu.storageSlotList.size())
+		if (!menu.getCarried().isEmpty())
 			return;
-		SlotStorage slot = menu.getSlotByID(slotIDUnderMouse);
-		if (slot.stack == null || !ClientState.isCraftable(slot.stack.getStack()))
+		// find the slot from the click position (slotIDUnderMouse is only updated while rendering)
+		AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
+		SlotStorage slot = null;
+		for (SlotStorage s : menu.storageSlotList) {
+			int x = screen.getGuiLeft() + s.xDisplayPosition, y = screen.getGuiTop() + s.yDisplayPosition;
+			if (mouseX >= x - 1 && mouseY >= y - 1 && mouseX < x + 17 && mouseY < y + 17) {
+				slot = s;
+				break;
+			}
+		}
+		if (slot == null || slot.stack == null || !ClientState.isCraftable(slot.stack.getStack()))
 			return;
 		if (slot.stack.getQuantity() > 0 && !Screen.hasControlDown())
 			return;
