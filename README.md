@@ -8,7 +8,8 @@ This is the **Minecraft 1.21.1 / NeoForge** version, on the `1.21.1` branch. The
 
 1. Put a Tom's **Inventory Interface** on your storage network (next to the Inventory Connector or on its cables).
 2. Place a Create **Packager** against the interface and a **Stock Link** on the packager. Your Tom's storage is now part of that Create logistics network, so factory gauges can take ingredients from it.
-3. Set up factory gauges on the same network as usual: a recipe, ingredient connections and an address. Route the finished items back to the packager on the interface, so they are unpacked into Tom's storage.
+3. Set up factory gauges on the same network as usual: a recipe, ingredient connections and an address.
+4. For each machine, add a **station**: another Inventory Interface on the cable with a Packager on it and a sign naming the machine's address. Orders for that address are packed there, so a chute under it can drop them straight into the machine's packager. No hoppers or package filters are needed. Send the finished items back into any Inventory Interface.
 
 No new blocks or recipes are needed.
 
@@ -16,6 +17,7 @@ No new blocks or recipes are needed.
 
 - **Craftables in the terminal:** everything a factory gauge on the linked network can make shows up in Tom's Storage and Crafting Terminals. Items you have none of are dimmed and marked *Craft*. Items in stock get a small **+**.
 - **Ordering:** click a craftable item (middle-click to order more of one you have), choose an amount and confirm. The order screen first shows what will be crafted, what is taken from storage and what is missing.
+- **Station packagers:** a Packager on a Tom's Inventory Interface with an address sign packs the orders for that address, right at the machine.
 - **Sub-components:** if an ingredient is short and another gauge can make it, that gauge crafts it first.
 - **Orders list:** the factory-gauge button left of the terminal opens the orders of that network, with progress, the current status (missing items, packager busy, gauge not loaded, waiting for delivery), who ordered and a cancel button. All players on the network see the same list.
 - **Gauges keep working:** their normal "keep in stock" targets still apply. Orders come on top.

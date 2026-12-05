@@ -47,8 +47,8 @@ import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Dev-only {@code /tccshowcase together}: one Tom's storage shared by a Create factory gauge station (a furnace fed
- * by packages) and Tom's Applicable Energies Pattern Providers (a furnace and a crafting table). Needs that mod.
+ * Dev-only {@code /tccshowcase together}: one Tom's storage shared by a Create factory gauge station (a furnace with its
+ * own sender packager) and Tom's Applicable Energies Pattern Providers (a furnace and a crafting table). Needs that mod.
  * Chains run both ways: a bucket (provider crafting table) needs iron ingots made by the gauge, and smooth stone
  * (gauge) needs stone made by the provider furnace.
  */
@@ -73,31 +73,28 @@ public final class TogetherShowcase {
 		barrel(level, p(2, 1, -1), new ItemStack(Items.COAL, 8));
 		set(level, p(2, 0, 0), Content.terminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
 
-		// --- Create side: interface, packager, stock link, package line to a furnace -------------------------
+		// --- one cable behind everything (z = -3) ------------------------------------------------------------
 		cable(level, p(3, 0, -1));
-		cable(level, p(4, 0, -1));
-		for (int y = 1; y <= 5; y++)
-			cable(level, p(4, y, -1));
-		set(level, p(5, 5, -1), Content.invInterface.get().defaultBlockState());
-		set(level, p(6, 5, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.EAST));
-		set(level, p(6, 6, -1), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
+		cable(level, p(3, 0, -2));
+		cable(level, p(3, 0, -3));
+		for (int x = 3; x <= 16; x++)
+			cable(level, p(x, 0, -3));
+
+		// --- Create side: the link (interface, packager, stock link) and a furnace station with its own sender ----
+		cable(level, p(5, 1, -3));
+		set(level, p(5, 2, -3), Content.invInterface.get().defaultBlockState());
+		set(level, p(5, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.SOUTH));
+		set(level, p(5, 3, -2), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
 			.setValue(PackagerLinkBlock.FACING, Direction.SOUTH));
-		((PackagerLinkBlockEntity) level.getBlockEntity(p(6, 6, -1))).behaviour.freqId = net;
-		for (int x = 6; x <= 7; x++)
-			set(level, p(x, 4, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.EAST));
-		set(level, p(8, 4, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.EAST));
-		set(level, p(9, 4, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
-		set(level, p(9, 3, -1), Blocks.BARREL.defaultBlockState());
-		smartChute(level, p(8, 3, -1), "furnace");
-		set(level, p(8, 2, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
-		set(level, p(8, 1, -1), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
-		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(8, 1, -1))).setItem(1, new ItemStack(Items.COAL, 64));
-		set(level, p(8, 0, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
-		set(level, p(8, -1, -1), Content.invInterface.get().defaultBlockState());
-		// the floor cable: return line for the furnace, and the way to the Pattern Providers
-		cable(level, p(2, -1, -1));
-		for (int x = 2; x <= 16; x++)
-			cable(level, p(x, -1, -2));
+		((PackagerLinkBlockEntity) level.getBlockEntity(p(5, 3, -2))).behaviour.freqId = net;
+		ShowcaseCommand.sender(level, 8, 4, "furnace", Direction.SOUTH);
+		set(level, p(8, 3, -2), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(8, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
+		set(level, p(8, 1, -2), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
+		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(8, 1, -2))).setItem(1, new ItemStack(Items.COAL, 64));
+		set(level, p(8, 0, -2), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(8, -1, -2), Content.invInterface.get().defaultBlockState());
+		cable(level, p(8, -1, -3));
 
 		// gauges: raw iron -> iron ingot at the furnace; stone -> smooth stone (stone comes from a provider)
 		FactoryPanelBehaviour rawIron = panel(level, p(8, 0, 2), PanelSlot.BOTTOM_LEFT, Items.RAW_IRON, net);
@@ -110,13 +107,11 @@ public final class TogetherShowcase {
 		// --- Pattern Provider side: a furnace and a crafting table on the floor cable -------------------------
 		set(level, p(12, 0, -2), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
 		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(12, 0, -2))).setItem(1, new ItemStack(Items.COAL, 64));
-		cable(level, p(13, 0, -2));
-		cable(level, p(13, 1, -2));
+		cable(level, p(12, 1, -3));
 		provider(level, p(12, 1, -2), Direction.DOWN, patterns(level.registryAccess(),
 			processing(0, Items.COBBLESTONE, Items.STONE)));
 		set(level, p(15, 0, -2), Blocks.CRAFTING_TABLE.defaultBlockState());
-		cable(level, p(16, 0, -2));
-		cable(level, p(16, 1, -2));
+		cable(level, p(15, 1, -3));
 		Item I = Items.IRON_INGOT;
 		provider(level, p(15, 1, -2), Direction.DOWN, patterns(level.registryAccess(),
 			crafting(0, new Item[] { I, null, I, null, I, null, null, null, null }, Items.BUCKET, 1),
@@ -131,12 +126,13 @@ public final class TogetherShowcase {
 			"one orders list.");
 		text(quiet, 7.0, 7.6, -0.5, "Create Factory Gauge",
 			"Raw iron to iron ingot, and stone to smooth",
-			"stone: packages ride the hoppers to the furnace,",
-			"results come back through the floor interface.");
+			"stone. The station's own packager (sign:",
+			"furnace) drops packages down the chute into",
+			"the furnace's packager. No hoppers needed.");
 		text(quiet, 14.0, 3.6, -1.5, "Pattern Providers",
 			"Left: furnace, cobblestone to stone.",
 			"Right: crafting table, buckets and nuggets.",
-			"Both sit on the floor cable from the storage.");
+			"Both sit on the cable behind, from the storage.");
 		text(quiet, 8.5, 1.8, 3.6, "Chains Across Both Mods",
 			"Order a Bucket: the gauge smelts iron ingots,",
 			"then the provider crafts the bucket.",

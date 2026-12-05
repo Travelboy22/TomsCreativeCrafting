@@ -64,13 +64,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * Dev-only {@code /tccshowcase}: clears the area around the world origin and builds a labelled factory that shows
- * every part of the mod. Tom's storage and its terminals; an Inventory Interface with the network's packager and
- * Stock Link; a hopper line that carries packages past three stations, each picking its own packages out with a
- * smart chute and a package filter (furnace, 3x3 mechanical crafters, basin and mixer); results come back to the
- * storage through Inventory Interfaces on a cable in the floor. Factory gauges in front of each station hold the
- * recipes, including chains across stations (raw iron to ingot to nuggets to andesite alloy). Floating text names
- * every part and the Logistics Ledger sits on a lectern. Run it again to rebuild everything as new.
+ * Dev-only {@code /tccshowcase}: clears the area around the world origin (or a given origin) and builds a labelled
+ * factory. Tom's storage and its terminals on one Inventory Cable; a link (Inventory Interface, Packager, Stock Link)
+ * putting the storage on a Create network; and three stations (furnace, 3x3 mechanical crafters, basin and mixer),
+ * each with its own sender: an Inventory Interface and a Packager with a sign naming the station's address. Orders
+ * are packed at the station and fall down a chute into the machine's packager, so no hoppers or filters are needed.
+ * Factory gauges in front hold the recipes, including chains across stations. {@code all} builds the combined world
+ * with Tom's Applicable Energies, {@code together} the shared area.
  */
 @EventBusSubscriber(modid = TomsCreativeCrafting.MOD_ID)
 public final class ShowcaseCommand {
@@ -132,7 +132,7 @@ public final class ShowcaseCommand {
 		}
 		TogetherShowcase.build(source, ALL_TOGETHER, true);
 		// a path joining the three areas
-		for (int x = ALL_CREATE.getX() - 6; x <= ALL_PROVIDERS.getX() + 24; x++)
+		for (int x = ALL_CREATE.getX() - 6; x <= ALL_PROVIDERS.getX() + 30; x++)
 			for (int z = 13; z <= 15; z++)
 				level.setBlock(new BlockPos(x, -61, z), Blocks.STONE_BRICKS.defaultBlockState(), 2);
 		title(quiet, ALL_CREATE.offset(8, 10, -2), "Tom's Creative Crafting", "Create factory gauges, fed by packages");
@@ -150,6 +150,26 @@ public final class ShowcaseCommand {
 				+ "background:1342177280,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
 				+ "translation:[0f,0f,0f],scale:[2.2f,2.2f,2.2f]},text:%s}", at.getX() + 0.5, (double) at.getY(), at.getZ() + 0.5,
 			StringTag.quoteAndEscape(json)));
+	}
+
+	/**
+	 * A station's sender: an Inventory Interface on a cable riser (from the cable at z = -3), a Packager on it facing
+	 * the viewer, and a sign on the packager naming the address. Orders for that address are packed here.
+	 */
+	static void sender(ServerLevel level, int x, int y, String address, Direction signSide) {
+		for (int ry = 1; ry < y; ry++)
+			cable(level, p(x, ry, -3));
+		set(level, p(x, y, -3), Content.invInterface.get().defaultBlockState());
+		BlockPos packager = p(x, y, -2);
+		set(level, packager, AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.SOUTH));
+		BlockPos signPos = packager.relative(signSide);
+		set(level, signPos, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, signSide));
+		if (level.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
+			sign.setText(new SignText().setHasGlowingText(true).setMessage(1, Component.literal(address)), true);
+			sign.setWaxed(true);
+		}
+		if (level.getBlockEntity(packager) instanceof com.simibubi.create.content.logistics.packager.PackagerBlockEntity pk)
+			pk.updateSignAddress();
 	}
 
 	static BlockPos p(int x, int y, int z) {
@@ -173,42 +193,40 @@ public final class ShowcaseCommand {
 		cable(level, p(3, 0, -1));
 		set(level, p(3, 0, 0), Content.craftingTerminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
 
-		// --- The link: cable up to an Inventory Interface, packager and Stock Link -----------------------
-		cable(level, p(4, 0, -1));
-		for (int y = 1; y <= 5; y++)
-			cable(level, p(4, y, -1));
-		set(level, p(5, 5, -1), Content.invInterface.get().defaultBlockState());
-		set(level, p(6, 5, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.EAST));
-		set(level, p(6, 6, -1), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
+		// --- One cable behind everything (z = -3), from the connector past every station -----------------------
+		cable(level, p(3, 0, -1));
+		cable(level, p(3, 0, -2));
+		cable(level, p(3, 0, -3));
+		for (int x = 3; x <= 18; x++)
+			cable(level, p(x, 0, -3));
+
+		// --- The link: an Inventory Interface with a Packager and a Stock Link puts the storage on the network ---
+		cable(level, p(5, 1, -3));
+		set(level, p(5, 2, -3), Content.invInterface.get().defaultBlockState());
+		set(level, p(5, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.SOUTH));
+		set(level, p(5, 3, -2), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
 			.setValue(PackagerLinkBlock.FACING, Direction.SOUTH));
-		((PackagerLinkBlockEntity) level.getBlockEntity(p(6, 6, -1))).behaviour.freqId = net;
+		((PackagerLinkBlockEntity) level.getBlockEntity(p(5, 3, -2))).behaviour.freqId = net;
 
-		// --- Package line: hoppers east, the last one drops strays into a barrel ---------------------------
-		for (int x = 6; x <= 16; x++)
-			set(level, p(x, 4, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.EAST));
-		set(level, p(17, 4, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
-		set(level, p(17, 3, -1), Blocks.BARREL.defaultBlockState());
+		// --- Furnace station: its own sender packager (sign "furnace") drops packages down a chute ------------
+		sender(level, 8, 4, "furnace", Direction.SOUTH);
+		set(level, p(8, 3, -2), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(8, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
+		set(level, p(8, 1, -2), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
+		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(8, 1, -2))).setItem(1, new ItemStack(Items.COAL, 64));
+		// results: a chute under the furnace drops them into an Inventory Interface in the floor
+		set(level, p(8, 0, -2), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(8, -1, -2), Content.invInterface.get().defaultBlockState());
+		cable(level, p(8, -1, -3));
 
-		// --- Return line in the floor: cable from the connector under every station -----------------------
-		cable(level, p(2, -1, -1));
-		for (int x = 2; x <= 17; x++)
-			cable(level, p(x, -1, -2));
-
-		// --- Furnace station (address "furnace") ---------------------------------------------------------
-		smartChute(level, p(8, 3, -1), "furnace");
-		set(level, p(8, 2, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
-		set(level, p(8, 1, -1), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
-		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(8, 1, -1))).setItem(1, new ItemStack(Items.COAL, 64));
-		set(level, p(8, 0, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
-		set(level, p(8, -1, -1), Content.invInterface.get().defaultBlockState());
-
-		// --- Crafting station (address "crafter"): 3x3 mechanical crafters -------------------------------
-		smartChute(level, p(12, 3, -1), "crafter");
-		set(level, p(12, 2, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.NORTH));
+		// --- Crafting station: 3x3 mechanical crafters, sender (sign "crafter") above the packager behind them --
+		sender(level, 12, 4, "crafter", Direction.SOUTH);
+		set(level, p(12, 3, -2), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(12, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.NORTH));
 		List<BlockPos> crafters = new ArrayList<>();
 		for (int y = 3; y >= 1; y--)
 			for (int x = 11; x <= 13; x++) {
-				BlockPos c = p(x, y, 0);
+				BlockPos c = p(x, y, -1);
 				set(level, c, crafter(x == 11 ? Direction.DOWN : Direction.WEST));
 				crafters.add(c);
 			}
@@ -216,27 +234,26 @@ public final class ShowcaseCommand {
 		ConnectedInputHandler.initAndAddAll(level, controller, crafters.subList(1, crafters.size()));
 		controller.setChanged();
 		controller.connectivityChanged();
-		set(level, p(14, 2, 0), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Z));
-		motor(level, p(14, 2, -1), Direction.SOUTH, 64);
-		set(level, p(11, 0, 0), Content.invInterface.get().defaultBlockState());
-		cable(level, p(11, -1, 0));
-		cable(level, p(11, -1, -1));
+		set(level, p(14, 2, -1), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Z));
+		motor(level, p(14, 2, -2), Direction.SOUTH, 64);
+		// the last crafter points down into an Inventory Interface, joined to the cable behind
+		set(level, p(11, 0, -1), Content.invInterface.get().defaultBlockState());
+		cable(level, p(11, 0, -2));
 
-		// --- Mixing station (address "mixer") ------------------------------------------------------------
-		smartChute(level, p(16, 3, -1), "mixer");
-		set(level, p(16, 2, -1), AllBlocks.CHUTE.getDefaultState());
-		set(level, p(16, 1, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.NORTH));
-		set(level, p(16, 1, 0), AllBlocks.BASIN.getDefaultState());
-		set(level, p(16, 3, 0), AllBlocks.MECHANICAL_MIXER.getDefaultState());
-		// the mixer is a cog with no shaft: drive it from a cogwheel beside it
-		set(level, p(17, 3, 0), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
-		motor(level, p(17, 4, 0), Direction.DOWN, 64);
-		// the basin pours results into a chute one block down and to the side (a hopper under it would pull the
-		// ingredients back out before they are mixed); the chute drops them into an interface in the floor
-		set(level, p(16, 0, 0), AllBlocks.ANDESITE_CASING.getDefaultState());
-		set(level, p(17, 0, 0), AllBlocks.CHUTE.getDefaultState());
-		set(level, p(17, -1, 0), Content.invInterface.get().defaultBlockState());
-		cable(level, p(17, -1, -1));
+		// --- Mixing station: sender (sign "mixer") above the packager behind the basin ------------------------
+		sender(level, 17, 3, "mixer", Direction.EAST);
+		set(level, p(17, 2, -2), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(17, 1, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.NORTH));
+		set(level, p(17, 0, -1), AllBlocks.ANDESITE_CASING.getDefaultState());
+		set(level, p(17, 1, -1), AllBlocks.BASIN.getDefaultState());
+		set(level, p(17, 3, -1), AllBlocks.MECHANICAL_MIXER.getDefaultState());
+		set(level, p(16, 3, -1), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
+		motor(level, p(16, 4, -1), Direction.DOWN, 64);
+		// the basin pours into a chute beside it, down into an Inventory Interface
+		set(level, p(18, 0, -1), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(18, -1, -1), Content.invInterface.get().defaultBlockState());
+		cable(level, p(18, -1, -2));
+		cable(level, p(18, -1, -3));
 
 		// --- Factory gauges: the recipes, in front of their stations --------------------------------------
 		FactoryPanelBehaviour rawIron = panel(level, p(8, 0, 2), PanelSlot.BOTTOM_LEFT, Items.RAW_IRON, net);
@@ -265,8 +282,8 @@ public final class ShowcaseCommand {
 		recipe(chest, "crafter", 1, List.of(w, w, w, w, e, w, w, w, w), planks, 8);
 		recipe(table, "crafter", 1, List.of(w, w, e, w, w, e, e, e, e), planks, 4);
 
-		FactoryPanelBehaviour andesite = panel(level, p(16, 0, 2), PanelSlot.BOTTOM_LEFT, Items.ANDESITE, net);
-		FactoryPanelBehaviour alloy = panel(level, p(16, 0, 2), PanelSlot.TOP_LEFT, AllItems.ANDESITE_ALLOY.get(), net);
+		FactoryPanelBehaviour andesite = panel(level, p(17, 0, 2), PanelSlot.BOTTOM_LEFT, Items.ANDESITE, net);
+		FactoryPanelBehaviour alloy = panel(level, p(17, 0, 2), PanelSlot.TOP_LEFT, AllItems.ANDESITE_ALLOY.get(), net);
 		recipe(alloy, "mixer", 1, null, andesite, 1, nugget, 1);
 
 		labels(level, source);
@@ -294,47 +311,45 @@ public final class ShowcaseCommand {
 			"into one storage. The Storage Terminal and",
 			"Crafting Terminal show all of it. Open the",
 			"Storage Terminal to order crafts.");
-		text(quiet, 5.5, 7.9, -0.5, "2. The Link to Create",
-			"Cable carries the storage up to an Inventory",
-			"Interface, a door into the whole storage.",
-			"The Packager on it packs items into packages.",
-			"The Stock Link on the packager puts it on a",
-			"Create logistics network for the gauges.");
-		text(quiet, 12.0, 7.3, -1.0, "3. The Package Line",
-			"Every package carries an address: furnace,",
-			"crafter or mixer. Packages drop out of the",
-			"packager into these hoppers and travel east.",
-			"Each Smart Chute holds a Package Filter with",
-			"one address and pulls only those packages",
-			"down into its station. Strays end in the barrel.");
-		text(quiet, 8.5, 5.4, -0.2, "Furnace  [furnace]",
-			"Smart chute, then a Packager",
-			"pointing up unpacks into the",
-			"furnace. The hopper under it",
-			"sends results into storage.");
-		text(quiet, 12.5, 4.8, 0.7, "Crafters  [crafter]",
+		text(quiet, 5.5, 4.4, -1.5, "2. The Link to Create",
+			"An Inventory Interface on the cable is a",
+			"door into the whole storage. The Packager",
+			"on it with a Stock Link puts the storage on",
+			"a Create logistics network for the gauges.");
+		text(quiet, 12.0, 7.6, -2.0, "3. Stations: no hoppers",
+			"Each station has its own Inventory Interface",
+			"and Packager, with a sign naming its address.",
+			"An order for that address is packed right",
+			"there and falls down a chute into the",
+			"machine's packager. Results come back",
+			"through an Inventory Interface.");
+		text(quiet, 8.5, 6.4, -1.5, "Furnace  [furnace]",
+			"Sender packager (sign: furnace),",
+			"chute, packager over the furnace.",
+			"A chute under the furnace drops",
+			"the results into storage.");
+		text(quiet, 12.5, 5.6, 0.2, "Crafters  [crafter]",
 			"A 3x3 grid joined by wrench.",
-			"The Packager behind puts each",
+			"The packager behind puts each",
 			"ingredient in its recipe slot.",
 			"The result goes down into the",
 			"Inventory Interface below.");
-		text(quiet, 16.5, 5.6, 0.7, "Mixer  [mixer]",
-			"The Packager fills the Basin.",
-			"The Mixer turns andesite and",
+		text(quiet, 17.5, 5.8, 0.2, "Mixer  [mixer]",
+			"The packager fills the basin.",
+			"The mixer turns andesite and",
 			"an iron nugget into alloy.",
 			"The basin pours it into the",
 			"chute beside it, down into storage.");
-		text(quiet, 10.75, 1.6, 3.6, "4. Factory Gauges: the recipes",
+		text(quiet, 10.75, 1.6, 3.6, "5. Factory Gauges: the recipes",
 			"Each panel watches one item and shows how",
 			"many the network has. Arrows into a panel",
 			"make it a recipe: each arrow is an",
 			"ingredient, its address names the station.",
 			"Arrows can come from other recipes, so one",
 			"order can run several stations in a row.");
-		text(quiet, 6.0, 0.8, -3.0, "5. Return Line",
-			"The cable in the floor joins every",
-			"station's Inventory Interface back to the",
-			"connector, so results land in storage.");
+		text(quiet, 6.0, 0.8, -4.0, "4. The Cable",
+			"One Inventory Cable behind the stations",
+			"joins every interface to the connector.");
 		text(quiet, -1.5, 3.4, 5.0, "Tom's Creative Crafting Showcase",
 			"Open the Logistics Ledger on the lectern",
 			"(a copy is in your inventory): it explains",
@@ -348,8 +363,7 @@ public final class ShowcaseCommand {
 		sign(level, p(9, 0, 3), "Furnace", "sand > glass", "stone > smooth", "stone");
 		sign(level, p(12, 0, 3), "Crafters", "ingot x3 > bucket", "ingot > 9 nuggets", "log > 4 planks");
 		sign(level, p(13, 0, 3), "Crafters", "8 planks > chest", "4 planks >", "crafting table");
-		sign(level, p(16, 0, 3), "Mixer", "andesite +", "iron nugget >", "andesite alloy");
-		sign(level, p(17, 0, -2), "Stray packages", "end up in the", "barrel above.", "Check addresses!");
+		sign(level, p(17, 0, 3), "Mixer", "andesite +", "iron nugget >", "andesite alloy");
 
 		set(level, p(-2, 0, 5), Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
 		LecternBlock.tryPlaceBook(null, level, p(-2, 0, 5), level.getBlockState(p(-2, 0, 5)), ledger());

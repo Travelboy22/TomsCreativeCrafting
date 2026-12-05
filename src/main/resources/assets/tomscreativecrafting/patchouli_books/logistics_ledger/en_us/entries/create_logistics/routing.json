@@ -1,22 +1,26 @@
 {
-  "name": "Routing Packages",
-  "icon": "create:package_filter",
+  "name": "Stations: Routing by Address",
+  "icon": "create:packager",
   "category": "tomscreativecrafting:create_logistics",
   "sortnum": 3,
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "create:package_filter",
-      "text": "A Package Filter is a filter with an address written in it. Right-click it to type the address. It only matches packages with that address."
-    },
-    {
-      "type": "patchouli:spotlight",
-      "item": "create:smart_chute",
-      "text": "Put the filter in a Smart Chute under a hopper and the chute pulls only matching packages out of the hopper and drops them down. Other packages stay in the hopper and move on."
+      "item": "create:packager",
+      "text": "The simplest way to get packages to a machine is a $(4)station$(): put an Inventory Interface on your cable next to the machine, a Packager on it, and a sign on the packager with the machine's address, for example $(4)furnace$()."
     },
     {
       "type": "patchouli:text",
-      "text": "Package filters also work in brass funnels beside a belt, which pull matching packages off the belt.$(br2)Frogports and postboxes route by address by themselves; hold W over them to learn how.$(br2)Give every station its own address, and end a package line in a barrel to catch strays."
+      "text": "When a gauge recipe with that address sends its ingredients, they are packed by the station's own packager, right next to the machine. A $(4)chute$() under it drops the package into the machine's packager, which unpacks it into the machine.$(br2)No hoppers, filters or package lines are needed."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Every Inventory Interface on one storage shows the same items, so any station can pack anything you own. Keep one packager with a $(4)Stock Link$() somewhere on the storage: that is what puts the storage on the Create network.$(br2)Give every station its own address."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:package_filter",
+      "text": "Packages can also be routed the Create way: a Package Filter with an address in a Smart Chute or brass funnel lets only matching packages through. Frogports and postboxes route by address by themselves; hold W over them to learn how."
     }
   ]
 }

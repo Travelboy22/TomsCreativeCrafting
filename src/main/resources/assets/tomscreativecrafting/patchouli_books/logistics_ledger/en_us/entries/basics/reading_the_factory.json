@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "If an order waits for delivery for a long time, follow the package: is it stuck in a hopper, sitting in front of a busy machine, or did it land somewhere with no filter for its address?$(br2)A barrel at the end of a package line catches strays, so you can see them."
+      "text": "If an order waits for delivery for a long time, follow the package: is it sitting in a chute above a busy machine, or did it come out of a packager with no chute under it?$(br2)Check that the station's sign spells the same address as the gauge."
     },
     {
       "type": "patchouli:text",
