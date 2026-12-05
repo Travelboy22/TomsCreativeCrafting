@@ -2,31 +2,60 @@
   "name": "An Example Factory",
   "icon": "create:mechanical_crafter",
   "category": "tomscreativecrafting:basics",
-  "sortnum": 5,
+  "sortnum": 6,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A small factory with four machines, each with an address:$(li)a $(4)furnace$() (furnace) for ingots, stone and glass,$(li)$(4)9 mechanical crafters$() (crafter) for crafting table recipes,$(li)a $(4)basin and mixer$() (mixer) for andesite alloy,$(li)a $(4)blast furnace$() (blast) reached by Frogport."
+      "text": "The showcase factory has four machines, each with an address:$(li)a $(4)furnace$() (furnace) for ingots, stone and glass,$(li)$(4)9 mechanical crafters$() (crafter) for crafting table recipes,$(li)a $(4)basin and mixer$() (mixer) for andesite alloy,$(li)a $(4)blast furnace$() (blast) reached by Frogport."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_overview.png"
+      ],
+      "title": "Storage and link",
+      "border": true,
+      "text": "Storage, terminals and the Interface Link at the start of the cable."
     },
     {
       "type": "patchouli:text",
       "text": "One Inventory Cable runs behind everything. A Stock Link sits straight on one Inventory Interface: that puts the storage on the network.$(br2)The furnace, crafters and mixer each have a Packager with a sign. Orders for them go straight from storage into that packager."
     },
     {
-      "type": "patchouli:text",
-      "text": "$(4)Furnace:$() the packager points up, above the furnace, and unpacks into the top slot. A chute under the furnace drops the results into an Inventory Interface in the floor."
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_furnace.png"
+      ],
+      "title": "Furnace",
+      "border": true,
+      "text": "Packager with a sign on top; a chute under the furnace returns the results."
     },
     {
-      "type": "patchouli:text",
-      "text": "$(4)Crafters:$() 3x3 crafters joined with a wrench. The packager behind them puts each ingredient in its recipe slot. The last crafter points into an Inventory Interface."
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_crafters_back.png"
+      ],
+      "title": "Crafters",
+      "border": true,
+      "text": "The packager behind the grid; the last crafter points into an Inventory Interface."
     },
     {
-      "type": "patchouli:text",
-      "text": "$(4)Mixer:$() a packager fills the basin. Put a chute one block down and to the side of the basin, with air above it: the basin pours its results into the chute, and the chute drops them into an Inventory Interface below.$(br2)Do not put a hopper under a basin. It pulls the ingredients back out before the mixer can mix them."
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_mixer.png"
+      ],
+      "title": "Mixer",
+      "border": true,
+      "text": "The basin pours into the chute beside it, down into an Inventory Interface."
     },
     {
-      "type": "patchouli:text",
-      "text": "$(4)Blast furnace:$() no sign says $(4)blast$(), so a packager on an Inventory Interface packs the order and a Frogport on it sends it along a chain conveyor. The Frogport named $(4)blast$() drops it into the packager on the blast furnace."
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_frogport.png"
+      ],
+      "title": "Blast furnace",
+      "border": true,
+      "text": "No sign says blast, so the sender packs the order and the Frogports carry it."
     },
     {
       "type": "patchouli:text",

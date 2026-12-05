@@ -2,23 +2,36 @@
   "name": "Reading the Factory",
   "icon": "create:goggles",
   "category": "tomscreativecrafting:basics",
-  "sortnum": 4,
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "To see where things are going:$(li)the $(4)orders list$() (factory gauge button left of the terminal) says what each order waits for,$(li)each gauge panel shows how many of its item the network has,$(li)a panel's arrows show which items it is made from."
+      "text": "To see where things are going:$(li)the $(4)orders list$() (button left of the terminal) says what each order waits for,$(li)each gauge panel shows how many of its item the network has,$(li)a panel's arrows show which items it is made from."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/orders_list.png"
+      ],
+      "title": "The orders list",
+      "border": true,
+      "text": "Hover over an order to read its whole status, its owner and its batches."
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)Hover over a package to read its address.$(li)Packages and items are visible while they fall down chutes and ride belts.$(li)Furnaces light up and crafters, mixers and presses move while they work.$(li)Wear $(4)Engineer's Goggles$() to read extra details from Create blocks."
+      "text": "$(li)Hover over a package to read its address.$(li)Packages are visible while they ride chains, belts and chutes.$(li)Furnaces light up, and crafters, mixers and presses move while they work.$(li)Wear $(4)Engineer's Goggles$() to read extra details from Create blocks."
     },
     {
       "type": "patchouli:text",
-      "text": "If an order waits for delivery for a long time, look at the machine: is it full or out of fuel? Items only go in when the machine has room, and they wait in storage until then.$(br2)Check that the sign (or Frogport) spells the same address as the gauge."
+      "text": "$(4)Nothing marked Craft in the terminal?$()$(li)Is the Stock Link on an Inventory Interface of this storage, and not switched off by redstone?$(li)Are the gauges tuned to the same network as the Stock Link?$(li)Does each recipe have ingredients and an address?"
     },
     {
       "type": "patchouli:text",
-      "text": "If an order is missing an item, the order screen lists it. Put it in storage, or set up a gauge that can make it, and the order carries on by itself."
+      "text": "$(4)An order waits for delivery?$() Look at the machine: is it full or out of fuel? Items only go in when the machine has room, and they wait in storage until then.$(br2)Check that the sign (or Frogport) spells the same address as the gauge, and that the results can reach an Inventory Interface."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)An order is missing an item?$() The order screen lists it. Put it in storage, or set up a gauge that can make it, and the order carries on by itself."
     }
   ]
 }

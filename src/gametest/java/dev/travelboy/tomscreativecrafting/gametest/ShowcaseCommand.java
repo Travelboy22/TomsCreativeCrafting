@@ -121,6 +121,16 @@ public final class ShowcaseCommand {
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput()
 			.withPermission(4);
 		run(quiet, "kill @e[type=text_display,tag=tcc_title]");
+		// clear the whole strip first: older builds may have left blocks between the areas
+		BlockPos from = new BlockPos(ALL_CREATE.getX() - 6, ALL_CREATE.getY(), -12), to = new BlockPos(ALL_PROVIDERS.getX() + 32,
+			ALL_CREATE.getY() + 12, 12);
+		for (BlockPos pos : BlockPos.betweenClosed(from.below(2), to))
+			if (level.getBlockEntity(pos) instanceof Container c)
+				c.clearContent();
+		for (BlockPos pos : BlockPos.betweenClosed(from, to))
+			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
+		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=-12,dx=%d,dy=14,dz=24]", from.getX(), from.getY() - 2,
+			to.getX() - from.getX()));
 		build(source, ALL_CREATE, false);
 		// Tom's Applicable Energies builds its own showcase (it lives in that mod's dev build). Called directly: a command
 		// run from inside this one would only run after it, and would hand out its own kit last.

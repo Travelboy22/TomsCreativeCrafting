@@ -6,11 +6,24 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Tom's Simple Storage keeps your items. Create's factory gauges know how to make things. This ledger joins the two: you order an item at a storage terminal, the gauges send for the ingredients, and the finished goods come back into storage."
+      "text": "Tom's Simple Storage keeps your items. Create's $(4)factory gauges$() know how to make things. This ledger joins the two: you order an item at a storage terminal, the gauges send for the ingredients, your machines make it, and the finished goods come back into storage."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_overview.png"
+      ],
+      "title": "A small setup",
+      "border": true,
+      "text": "Barrels on a connector, two terminals, the cable, a Stock Link on an Inventory Interface, and a furnace."
     },
     {
       "type": "patchouli:text",
-      "text": "You need three things:$(li)a storage network with a terminal,$(li)a Create packager with a stock link that can reach that storage,$(li)factory gauges with recipes on the same logistics network.$(br2)New to one of the two mods? Read $(l:toms_storage/connector)Tom's Storage Basics$(/l) and $(l:create_logistics/packager)Create Logistics Basics$(/l) first."
+      "text": "You need three things:$(li)a Tom's storage with a terminal,$(li)a $(4)Stock Link$() placed on an Inventory Interface of that storage,$(li)factory gauges with recipes on the same logistics network, and machines that can be reached by address."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "New to one of the two mods? Read $(l:toms_storage/connector)Tom's Storage Basics$(/l) and $(l:create_logistics/packager)Create Logistics Basics$(/l) first: they explain every block from the start.$(br2)Then follow $(l:basics/connecting_storage)Connecting Storage$(/l) and $(l:basics/stations)Building a Machine Station$(/l) step by step."
     },
     {
       "type": "patchouli:crafting",

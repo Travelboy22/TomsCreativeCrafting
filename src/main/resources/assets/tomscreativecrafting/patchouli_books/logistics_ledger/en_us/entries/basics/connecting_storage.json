@@ -1,22 +1,51 @@
 {
   "name": "Connecting Storage",
-  "icon": "toms_storage:inventory_interface",
+  "icon": "create:stock_link",
   "category": "tomscreativecrafting:basics",
   "sortnum": 1,
   "pages": [
     {
+      "type": "patchouli:text",
+      "text": "Your storage joins a Create logistics network through one block pair: an $(4)Inventory Interface$() with a $(4)Stock Link$() on it. We call this an $(4)Interface Link$(). Follow the steps on the next pages."
+    },
+    {
       "type": "patchouli:spotlight",
       "item": "toms_storage:inventory_interface",
-      "text": "Place an Inventory Interface on your storage network, next to the Inventory Connector or anywhere on its cables. It shows the whole network to the blocks around it."
+      "text": "Place an Inventory Interface touching your Inventory Connector, or anywhere on an Inventory Cable coming from it. The interface now shows the whole storage to the blocks around it.",
+      "title": "Step 1"
     },
     {
       "type": "patchouli:spotlight",
       "item": "create:stock_link",
-      "text": "Tune a Stock Link to your factory's logistics network and place it straight on the interface. From now on your whole storage counts as stock for that network. No packager is needed for this: we call it an $(4)Interface Link$()."
+      "text": "Pick up a Stock Link. If you already have a logistics network, hold the Stock Link and right-click a Stock Link or gauge of that network first: this tunes it to the same network. A fresh Stock Link starts a new network.",
+      "title": "Step 2"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:stock_link",
+      "text": "Click any side of the Inventory Interface with the Stock Link to place it on that side. The top is easiest to reach. From now on, every item in your storage counts as stock for that network.",
+      "title": "Step 3"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_link.png"
+      ],
+      "title": "An Interface Link",
+      "border": true,
+      "text": "The Stock Link sits right on the Inventory Interface, which sits on the cable."
     },
     {
       "type": "patchouli:text",
-      "text": "The older way still works too: a Packager against the interface with the Stock Link on the packager.$(br2)With $(4)Create: Factory Logistics$() installed, use that older way: Factory Logistics sends packages its own way, and the Interface Link does not take part in it."
+      "text": "$(4)Check it:$() open a Storage Terminal. Items your gauges can make now appear, dimmed and marked $(4)Craft$(). The orders button appears to the left of the terminal.$(br2)Nothing appears? See $(l:basics/reading_the_factory)Reading the Factory$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Redstone$(): a powered Stock Link switches off, as it does on a packager.$(br2)$(4)Several links:$() you can put Stock Links on several interfaces of the same storage. Your items are still counted once."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)The older way$() still works: a Packager against the interface, with the Stock Link on the packager.$(br2)With $(4)Create: Factory Logistics$() installed, use that older way. Factory Logistics sends packages its own way, and the Interface Link does not take part in it."
     }
   ]
 }
