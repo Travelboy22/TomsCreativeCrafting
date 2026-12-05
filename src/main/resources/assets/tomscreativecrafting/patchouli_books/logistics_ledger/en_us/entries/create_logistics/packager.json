@@ -1,0 +1,21 @@
+{
+  "name": "The Packager",
+  "icon": "create:packager",
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:packager",
+      "text": "A Packager works on the inventory it is placed against. It packs items from that inventory into cardboard packages, and unpacks any package put into it back into that inventory."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A packager always faces away from its inventory. Place it by clicking the inventory.$(br2)Packages are taken out of a packager like items: by a hopper, a chute or a funnel below or beside it. Packages are put into a packager the same way."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A packager that unpacks into a machine is how ingredients reach a furnace, crafters or a basin. It only accepts a package it can unpack completely."
+    }
+  ]
+}

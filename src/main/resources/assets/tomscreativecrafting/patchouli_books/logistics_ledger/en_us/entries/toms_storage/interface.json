@@ -1,0 +1,21 @@
+{
+  "name": "Inventory Cable Connector",
+  "icon": "toms_storage:ts.inventory_cable_connector",
+  "category": "tomscreativecrafting:toms_storage",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "toms_storage:ts.inventory_cable_connector",
+      "text": "An Inventory Cable Connector placed on your cables shows your whole storage to the block it faces, like one giant chest.$(br2)Turn it so it faces into the air or towards where the packager will go."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Put items into it and they are stored somewhere in the storage. Take items out and they come from wherever they are kept.$(br2)That makes the cable connector the meeting point with Create: a packager placed against it can pack anything you own, and packages unpacked into it land in your storage."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can have several cable connectors on one storage. Each one is a door into the same storage.$(br2)A good factory uses one connector with a packager as the $(4)way out$() for ingredients, and more connectors next to the machines as the $(4)way back in$() for finished items."
+    }
+  ]
+}

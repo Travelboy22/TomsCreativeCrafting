@@ -1,0 +1,24 @@
+{
+  "name": "Factory Gauges: Recipes",
+  "icon": "create:factory_gauge",
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A panel becomes a $(4)recipe$() when ingredient panels point into it.$(li)Make a panel for each ingredient.$(li)Right-click the target panel to open it.$(li)Add a connection to each ingredient panel and set how many of it one batch needs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "In the same screen set:$(li)the $(4)address$() the ingredients are sent to,$(li)how many items one batch makes.$(br2)Arrows on the gauge now show where each ingredient comes from. A recipe panel can itself be the ingredient of another recipe."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For crafting table recipes the screen offers $(4)auto-arrangement$(). The packages then unpack straight into a 3x3 grid of Mechanical Crafters, every ingredient in its place.$(br2)Hold W over a Factory Gauge to watch Create's own Ponder scenes with every click."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Create gauges can keep a target amount in stock by themselves: hold right-click on a panel to set it. This mod adds ordering on top, and orders never lower what a gauge keeps in stock."
+    }
+  ]
+}

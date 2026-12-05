@@ -1,6 +1,6 @@
 {
   "name": "Getting Started",
-  "description": "Linking Tom's storage to a Create factory.",
+  "description": "What this mod does, the whole loop at a glance, and how to see what your factory is doing.",
   "icon": "create:factory_gauge",
   "sortnum": 0
 }

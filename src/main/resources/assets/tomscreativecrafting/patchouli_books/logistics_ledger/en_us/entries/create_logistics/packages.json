@@ -1,0 +1,16 @@
+{
+  "name": "Packages and Addresses",
+  "icon": "create:cardboard_block",
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A package is an item that holds up to 9 stacks. It can be moved like any item: hoppers, chutes, belts, funnels, or Create's frogports and chain conveyors.$(br2)Every package can carry an $(4)address$(), a short name such as $(4)furnace$()."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Factory gauges write their recipe address on the packages they request. A sign on a packager writes its text as the address on packages that packager makes by hand.$(br2)Hover over a package to read its address."
+    }
+  ]
+}

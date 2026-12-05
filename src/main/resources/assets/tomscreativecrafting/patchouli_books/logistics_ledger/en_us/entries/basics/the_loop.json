@@ -1,0 +1,20 @@
+{
+  "name": "The Whole Loop",
+  "icon": "create:cardboard_block",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Every order goes around the same loop:$(li)$(4)1.$() You order an item at the terminal.$(li)$(4)2.$() The gauge for that item asks the network for its ingredients.$(li)$(4)3.$() The packager on your storage packs them into a package with the gauge's address."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)$(4)4.$() The package travels by hopper, chute, belt or frogport to that address.$(li)$(4)5.$() A packager there unpacks it into the machine.$(li)$(4)6.$() The machine makes the item.$(li)$(4)7.$() The item goes into any Inventory Cable Connector on your storage, and the terminal shows it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If a step is missing, the loop stops there. The $(l:basics/reading_the_factory)Reading the Factory$(/l) entry shows how to find where."
+    }
+  ]
+}

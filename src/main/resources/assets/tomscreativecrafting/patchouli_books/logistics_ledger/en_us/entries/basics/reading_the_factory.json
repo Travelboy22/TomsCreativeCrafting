@@ -1,0 +1,24 @@
+{
+  "name": "Reading the Factory",
+  "icon": "create:goggles",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "To see where things are going:$(li)the $(4)orders list$() (factory gauge button left of the terminal) says what each order waits for,$(li)each gauge panel shows how many of its item the network has,$(li)a panel's arrows show which items it is made from."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(li)Hover over a package to read its address.$(li)Packages and items are visible while they fall down chutes and ride belts.$(li)Furnaces light up and crafters, mixers and presses move while they work.$(li)Wear $(4)Engineer's Goggles$() to read extra details from Create blocks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If an order waits for delivery for a long time, follow the package: is it stuck in a hopper, sitting in front of a busy machine, or did it land somewhere with no filter for its address?$(br2)A barrel at the end of a package line catches strays, so you can see them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "If an order is missing an item, the order screen lists it. Put it in storage, or set up a gauge that can make it, and the order carries on by itself."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "An Example Factory",
+  "icon": "create:mechanical_crafter",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A small factory with three stations:$(li)a $(4)furnace$() for ingots, stone and glass,$(li)$(4)9 mechanical crafters$() for crafting table recipes,$(li)a $(4)basin and mixer$() for andesite alloy.$(br2)Each station has its own address: furnace, crafter, mixer."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "One packager on your storage sends every package. A line of hoppers carries them past the stations. Above each station a Smart Chute holds a Package Filter with that station's address and pulls only those packages down into the station's packager."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Furnace:$() a packager pointing up, above the furnace, unpacks into the top slot. A hopper under the furnace takes the result into an Inventory Cable Connector."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Crafters:$() 3x3 crafters joined with a wrench. A packager behind them puts each ingredient in its recipe slot. The last crafter points into an Inventory Cable Connector."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Mixer:$() a packager fills the basin. Put a chute one block down and to the side of the basin, with air above it: the basin pours its results into the chute, and the chute drops them into an Inventory Cable Connector below.$(br2)Do not put a hopper under a basin. It pulls the ingredients back out before the mixer can mix them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Chains work across stations. Ordering andesite alloy with only raw iron in storage runs the furnace (ingot), then the crafters (9 nuggets), then the mixer (alloy), each step waiting for the one before."
+    }
+  ]
+}

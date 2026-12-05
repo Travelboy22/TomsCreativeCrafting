@@ -10,7 +10,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "You need three things:$(li)a storage network with a terminal,$(li)a Create packager with a stock link that can reach that storage,$(li)factory gauges with recipes on the same logistics network.$(br2)The next entries cover each one. No new blocks are needed."
+      "text": "You need three things:$(li)a storage network with a terminal,$(li)a Create packager with a stock link that can reach that storage,$(li)factory gauges with recipes on the same logistics network.$(br2)New to one of the two mods? Read $(l:toms_storage/connector)Tom's Storage Basics$(/l) and $(l:create_logistics/packager)Create Logistics Basics$(/l) first."
     },
     {
       "type": "patchouli:crafting",
