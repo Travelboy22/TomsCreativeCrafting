@@ -262,7 +262,7 @@ public class OrderGameTests {
 	 * The showcase builds without errors: the Interface Link reaches the network, the signed packagers have their
 	 * addresses, the chain conveyors are joined and both Frogports hang on the chain with their addresses.
 	 */
-	@GameTest(template = T, timeoutTicks = 1200)
+	@GameTest(template = T, timeoutTicks = 2400)
 	public static void showcaseBuilds(GameTestHelper h) {
 		BlockPos origin = h.absolutePos(BlockPos.ZERO).offset(0, 0, 400);
 		// no player is near: keep the area's chunks ticking, as they would be around a player
@@ -298,7 +298,10 @@ public class OrderGameTests {
 				return;
 			}
 			Set<UUID> nets = TerminalLinks.networksFor(level, origin.offset(2, 0, 0));
-			if (nets.isEmpty())
+			// wait until the gauges have registered and the terminal can list both items
+			var craftable = dev.travelboy.tomscreativecrafting.order.Planner.craftables(nets);
+			if (nets.isEmpty() || craftable.stream().noneMatch(st -> st.is(Items.IRON_INGOT))
+				|| craftable.stream().noneMatch(st -> st.is(Items.GOLD_INGOT)))
 				return;
 			placed[0] = true;
 			OrderManager om = OrderManager.get(level.getServer());
@@ -308,11 +311,20 @@ public class OrderGameTests {
 		});
 		h.succeedWhen(() -> {
 			h.assertTrue(placed[0], "terminal does not reach the network");
-			var furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(origin.offset(8, 1, -2));
-			var blast = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(origin.offset(27, 1, -2));
-			h.assertTrue(!furnace.getItem(0).isEmpty() || !furnace.getItem(2).isEmpty(), "raw iron never reached the furnace");
-			h.assertTrue(!blast.getItem(0).isEmpty() || !blast.getItem(2).isEmpty(), "raw gold never reached the blast furnace");
+			h.assertTrue(stored(level, origin, Items.IRON_INGOT) >= 3, "the ingot never came back into storage");
+			h.assertTrue(stored(level, origin, Items.GOLD_INGOT) >= 1, "the gold never came back into storage");
 		});
+	}
+
+	/** How many of an item the showcase's three storage barrels hold. */
+	private static int stored(net.minecraft.server.level.ServerLevel level, BlockPos origin, Item item) {
+		int n = 0;
+		for (BlockPos b : new BlockPos[] { origin.offset(1, 0, -1), origin.offset(2, 1, -1), origin.offset(2, 0, -2) })
+			if (level.getBlockEntity(b) instanceof Container c)
+				for (int i = 0; i < c.getContainerSize(); i++)
+					if (c.getItem(i).is(item))
+						n += c.getItem(i).getCount();
+		return n;
 	}
 
 	/** An order waits while ingredients are missing and continues when they appear. */

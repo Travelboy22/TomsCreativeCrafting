@@ -237,7 +237,7 @@ public final class ShowcaseCommand {
 		cable(level, p(3, 0, -1));
 		cable(level, p(3, 0, -2));
 		cable(level, p(3, 0, -3));
-		for (int x = 3; x <= 26; x++)
+		for (int x = 3; x <= 27; x++)
 			cable(level, p(x, 0, -3));
 
 		// --- The link: a Stock Link straight on an Inventory Interface puts the whole storage on the network -----
