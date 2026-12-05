@@ -5,6 +5,7 @@
     "create:packager",
     "toms_storage:storage_terminal",
     "toms_storage:crafting_terminal",
-    "toms_storage:inventory_interface"
+    "toms_storage:inventory_interface",
+    "tomscreativecrafting:pattern_provider"
   ]
 }

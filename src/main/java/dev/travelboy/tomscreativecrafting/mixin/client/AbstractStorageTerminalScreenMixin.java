@@ -114,7 +114,8 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void tcc$orderOnClick(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (button != 0)
+		// left-click orders an item you have none of; middle-click orders more of anything craftable
+		if (button != 0 && button != 2)
 			return;
 		StorageTerminalMenu menu = tcc$menu();
 		if (!menu.getCarried().isEmpty())
@@ -131,7 +132,7 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 		}
 		if (slot == null || slot.stack == null || !ClientState.isCraftable(slot.stack.getStack()))
 			return;
-		if (slot.stack.getQuantity() > 0 && !Screen.hasControlDown())
+		if (button == 0 && slot.stack.getQuantity() > 0)
 			return;
 		Minecraft.getInstance().setScreen(new OrderScreen((Screen) (Object) this, slot.stack.getStack().copyWithCount(1)));
 		cir.setReturnValue(true);

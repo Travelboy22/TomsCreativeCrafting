@@ -6,11 +6,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Tom's Simple Storage keeps your items. Create's factory gauges know how to make things. This ledger joins the two: you order an item at a storage terminal, the gauges send for the ingredients, and the finished goods come back into storage."
+      "text": "Tom's Simple Storage keeps your items. Machines know how to make things. This ledger joins the two: you order an item at a storage terminal, the ingredients go to the right machine, and the finished goods come back into storage."
     },
     {
       "type": "patchouli:text",
-      "text": "You need three things:$(li)a storage network with a terminal,$(li)a Create packager with a stock link that can reach that storage,$(li)factory gauges with recipes on the same logistics network.$(br2)New to one of the two mods? Read $(l:toms_storage/connector)Tom's Storage Basics$(/l) and $(l:create_logistics/packager)Create Logistics Basics$(/l) first."
+      "text": "There are two ways to set it up:$(li)$(4)Pattern Providers$(): put one on your Tom's cables against each machine and write its recipes in it. Simple and visible.$(li)$(4)Create factory gauges$(): Create's own logistics with packages and addresses.$(br2)Both can be used together."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "New to Tom's Simple Storage? Read $(l:toms_storage/connector)Tom's Storage Basics$(/l) first.$(br2)Then start with $(l:provider/provider)The Pattern Provider$(/l). The Create gauge way is in its own chapter for later."
     },
     {
       "type": "patchouli:crafting",

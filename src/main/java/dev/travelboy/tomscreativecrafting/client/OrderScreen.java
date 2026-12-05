@@ -19,7 +19,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Popup over a Tom's terminal: choose an amount, see what it takes, place the order. */
 public class OrderScreen extends Screen implements IDataReceiver {
-	private static final int W = 236, H = 214;
+	private static final int W = 176, H = 216;
+	private static final int LIST_X = 8, LIST_Y = 56, PER_ROW = 9;
 	private final Screen parent;
 	private final ItemStack item;
 	private EditBox amountBox;
@@ -43,7 +44,15 @@ public class OrderScreen extends Screen implements IDataReceiver {
 	protected void init() {
 		left = (width - W) / 2;
 		top = (height - H) / 2;
-		amountBox = new EditBox(font, left + 58, top + 30, 44, 14, Component.translatable("tomscreativecrafting.order.amount"));
+		// minus buttons on the left, the amount in the middle, plus buttons on the right
+		int y = top + 30;
+		int x = left + 7;
+		for (int delta : new int[] { -64, -16, -1 }) {
+			int w = delta == -1 ? 18 : 22;
+			addRenderableWidget(amountButton(delta, x, y, w));
+			x += w + 1;
+		}
+		amountBox = new EditBox(font, left + 74, y + 2, 28, 14, Component.translatable("tomscreativecrafting.order.amount"));
 		amountBox.setFilter(s -> s.isEmpty() || s.matches("\\d{1,7}"));
 		amountBox.setValue(Integer.toString(amount));
 		amountBox.setResponder(s -> {
@@ -56,17 +65,21 @@ public class OrderScreen extends Screen implements IDataReceiver {
 		});
 		addRenderableWidget(amountBox);
 		setInitialFocus(amountBox);
-		int bx = left + 106;
-		for (int delta : new int[] { -16, -1, 1, 16, 64 }) {
-			String label = (delta > 0 ? "+" : "") + delta;
-			int w = delta == -16 || delta == 16 || delta == 64 ? 24 : 18;
-			addRenderableWidget(Button.builder(Component.literal(label), b -> setAmount(amount + delta)).bounds(bx, top + 28, w, 18).build());
-			bx += w + 2;
+		x = left + 105;
+		for (int delta : new int[] { 1, 16, 64 }) {
+			int w = delta == 1 ? 18 : 22;
+			addRenderableWidget(amountButton(delta, x, y, w));
+			x += w + 1;
 		}
 		orderButton = addRenderableWidget(Button.builder(Component.translatable("tomscreativecrafting.order.confirm"), b -> confirm())
-			.bounds(left + W / 2 - 104, top + H - 26, 100, 20).build());
+			.bounds(left + 7, top + H - 27, 79, 20).build());
 		addRenderableWidget(Button.builder(Component.translatable("tomscreativecrafting.order.back"), b -> onClose())
-			.bounds(left + W / 2 + 4, top + H - 26, 100, 20).build());
+			.bounds(left + W - 86, top + H - 27, 79, 20).build());
+	}
+
+	private Button amountButton(int delta, int x, int y, int w) {
+		return Button.builder(Component.literal((delta > 0 ? "+" : "") + delta), b -> setAmount(amount + delta))
+			.bounds(x, y, w, 18).build();
 	}
 
 	private void setAmount(int a) {
@@ -105,23 +118,24 @@ public class OrderScreen extends Screen implements IDataReceiver {
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
 		super.render(g, mouseX, mouseY, partial);
 		hovers.clear();
-		g.drawString(font, Component.translatable("tomscreativecrafting.order.amount"), left + 10, top + 33, 0xFFE0E0E0, false);
-		g.renderItem(item, left + 10, top + 8);
-		g.drawString(font, Component.translatable("tomscreativecrafting.order.heading", item.getHoverName()), left + 30, top + 12, 0xFFFFFFFF, false);
+		TomsGui.slot(g, left + 8, top + 8);
+		g.renderItem(item, left + 8, top + 8);
+		g.drawString(font, trim(Component.translatable("tomscreativecrafting.order.heading", item.getHoverName()), W - 40), left + 30,
+			top + 9, TomsGui.TEXT, false);
+		g.drawString(font, Component.translatable("tomscreativecrafting.order.amount"), left + 30, top + 19, 0xFF707070, false);
 
-		int y = top + 54;
+		int y = top + LIST_Y;
 		Payloads.PlanView plan = ClientState.plan;
 		if (plan == null || plan.amount() != amount) {
-			g.drawString(font, Component.translatable("tomscreativecrafting.order.checking"), left + 10, y, 0xFFA0A0A0, false);
+			g.drawString(font, Component.translatable("tomscreativecrafting.order.checking"), left + LIST_X, y, 0xFF707070, false);
 		} else if (!plan.craftable()) {
-			g.drawWordWrap(font, Component.translatable("tomscreativecrafting.order.not_craftable"), left + 10, y, W - 20, 0xFFFF6060);
+			g.drawWordWrap(font, Component.translatable("tomscreativecrafting.order.not_craftable"), left + LIST_X, y, W - 16, TomsGui.TEXT_RED);
 		} else {
-			y = section(g, Component.translatable("tomscreativecrafting.order.crafts"), plan.crafts(), y, 0xFF4FC3F7);
-			y = section(g, Component.translatable("tomscreativecrafting.order.uses"), plan.uses(), y, 0xFFE0E0E0);
+			y = section(g, Component.translatable("tomscreativecrafting.order.crafts"), plan.crafts(), y, TomsGui.TEXT_GREEN, 2);
+			y = section(g, Component.translatable("tomscreativecrafting.order.uses"), plan.uses(), y, TomsGui.TEXT, 2);
 			if (!plan.missing().isEmpty()) {
-				y = section(g, Component.translatable("tomscreativecrafting.order.missing"), plan.missing(), y, 0xFFFF6060);
-				g.drawWordWrap(font, Component.translatable("tomscreativecrafting.order.missing_note").withStyle(ChatFormatting.GRAY),
-					left + 10, y, W - 20, 0xFFA0A0A0);
+				y = section(g, Component.translatable("tomscreativecrafting.order.missing"), plan.missing(), y, TomsGui.TEXT_RED, 1);
+				g.drawWordWrap(font, Component.translatable("tomscreativecrafting.order.missing_note"), left + LIST_X, y, W - 16, 0xFF707070);
 			}
 		}
 		for (Hover h : hovers) {
@@ -133,27 +147,30 @@ public class OrderScreen extends Screen implements IDataReceiver {
 		}
 	}
 
-	private int section(GuiGraphics g, Component title, List<Payloads.Line> lines, int y, int color) {
+	private net.minecraft.util.FormattedCharSequence trim(Component c, int width) {
+		List<net.minecraft.util.FormattedCharSequence> lines = font.split(c, width);
+		return lines.isEmpty() ? net.minecraft.util.FormattedCharSequence.EMPTY : lines.get(0);
+	}
+
+	/** A titled row of item slots, like the terminal's grid. */
+	private int section(GuiGraphics g, Component title, List<Payloads.Line> lines, int y, int color, int maxRows) {
 		if (lines.isEmpty())
 			return y;
-		g.drawString(font, title, left + 10, y, color, false);
-		y += 11;
-		int perRow = (W - 20) / 18;
-		int shown = Math.min(lines.size(), perRow * 2);
+		g.drawString(font, title, left + LIST_X, y, color, false);
+		y += 10;
+		int shown = Math.min(lines.size(), PER_ROW * maxRows);
+		int rows = (shown + PER_ROW - 1) / PER_ROW;
+		for (int i = 0; i < rows * PER_ROW; i++)
+			TomsGui.slot(g, left + LIST_X + (i % PER_ROW) * 18, y + (i / PER_ROW) * 18);
 		for (int i = 0; i < shown; i++) {
 			Payloads.Line l = lines.get(i);
-			int x = left + 10 + (i % perRow) * 18;
-			int iy = y + (i / perRow) * 18;
+			int x = left + LIST_X + (i % PER_ROW) * 18;
+			int iy = y + (i / PER_ROW) * 18;
 			g.renderItem(l.stack(), x, iy);
-			String count = compact(l.count());
-			g.pose().pushPose();
-			g.pose().translate(0, 0, 200);
-			g.pose().scale(0.6f, 0.6f, 1);
-			g.drawString(font, count, (int) ((x + 17 - font.width(count) * 0.6f) / 0.6f), (int) ((iy + 11) / 0.6f), 0xFFFFFFFF, true);
-			g.pose().popPose();
+			g.renderItemDecorations(font, l.stack(), x, iy, compact(l.count()));
 			hovers.add(new Hover(x, iy, l.stack(), l.count()));
 		}
-		return y + ((shown + perRow - 1) / perRow) * 18 + 3;
+		return y + rows * 18 + 4;
 	}
 
 	private static String compact(int n) {
@@ -167,8 +184,7 @@ public class OrderScreen extends Screen implements IDataReceiver {
 	@Override
 	public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
 		super.renderBackground(g, mouseX, mouseY, partial);
-		g.fill(left - 1, top - 1, left + W + 1, top + H + 1, 0xFF4FC3F7);
-		g.fill(left, top, left + W, top + H, 0xF0181C20);
+		TomsGui.panel(g, left, top, W, H);
 	}
 
 	@Override

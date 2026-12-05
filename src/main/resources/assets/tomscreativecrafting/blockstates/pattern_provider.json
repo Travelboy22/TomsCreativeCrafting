@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "tomscreativecrafting:block/pattern_provider"
+    },
+    "facing=south": {
+      "model": "tomscreativecrafting:block/pattern_provider",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "tomscreativecrafting:block/pattern_provider",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "tomscreativecrafting:block/pattern_provider",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "tomscreativecrafting:block/pattern_provider",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "tomscreativecrafting:block/pattern_provider",
+      "x": 90
+    }
+  }
+}

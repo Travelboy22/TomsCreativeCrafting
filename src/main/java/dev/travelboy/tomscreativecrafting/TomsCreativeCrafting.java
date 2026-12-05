@@ -24,6 +24,7 @@ public class TomsCreativeCrafting {
 		container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
 		modBus.addListener(TomsCreativeCrafting::registerPayloads);
 		dev.travelboy.tomscreativecrafting.book.LedgerBook.register(modBus);
+		dev.travelboy.tomscreativecrafting.provider.ProviderContent.register(modBus);
 		NeoForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverTick);
 		NeoForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverStopped);
 	}
@@ -42,6 +43,8 @@ public class TomsCreativeCrafting {
 		r.playToServer(Payloads.PlaceOrder.TYPE, Payloads.PlaceOrder.CODEC, ServerHandlers::place);
 		r.playToServer(Payloads.OrdersRequest.TYPE, Payloads.OrdersRequest.CODEC, ServerHandlers::orders);
 		r.playToServer(Payloads.CancelOrder.TYPE, Payloads.CancelOrder.CODEC, ServerHandlers::cancel);
+		r.playToServer(dev.travelboy.tomscreativecrafting.provider.ProviderEdit.TYPE, dev.travelboy.tomscreativecrafting.provider.ProviderEdit.CODEC,
+			dev.travelboy.tomscreativecrafting.provider.ProviderEdit::handle);
 	}
 
 	private static void serverTick(ServerTickEvent.Post event) {
@@ -52,6 +55,8 @@ public class TomsCreativeCrafting {
 	private static void serverStopped(ServerStoppedEvent event) {
 		GaugeRegistry.clear();
 		InterfaceRegistry.clear();
+		dev.travelboy.tomscreativecrafting.provider.ProviderRegistry.clear();
+		dev.travelboy.tomscreativecrafting.toms.StorageNetworks.clear();
 		OrderManager.serverStopped();
 	}
 }

@@ -1,5 +1,8 @@
 package dev.travelboy.tomscreativecrafting.logistics;
 
+import dev.travelboy.tomscreativecrafting.order.RecipeSource;
+import dev.travelboy.tomscreativecrafting.order.StepKey;
+
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
@@ -14,7 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 /** Where a factory gauge panel is: dimension, block and which of the four panel slots. */
-public record GaugeKey(ResourceKey<Level> dimension, BlockPos pos, PanelSlot slot) {
+public record GaugeKey(ResourceKey<Level> dimension, BlockPos pos, PanelSlot slot) implements StepKey {
 	public static final Codec<GaugeKey> CODEC = RecordCodecBuilder.create(i -> i.group(
 		ResourceKey.codec(Registries.DIMENSION).fieldOf("dim").forGetter(GaugeKey::dimension),
 		BlockPos.CODEC.fieldOf("pos").forGetter(GaugeKey::pos),
@@ -28,6 +31,12 @@ public record GaugeKey(ResourceKey<Level> dimension, BlockPos pos, PanelSlot slo
 
 	public FactoryPanelPosition panelPosition() {
 		return new FactoryPanelPosition(pos, slot);
+	}
+
+	@Override
+	public RecipeSource source(MinecraftServer server) {
+		FactoryPanelBehaviour g = resolve(server);
+		return g == null ? null : new GaugeSource(g);
 	}
 
 	/** The gauge if its chunk is loaded and the panel still exists, else null. */

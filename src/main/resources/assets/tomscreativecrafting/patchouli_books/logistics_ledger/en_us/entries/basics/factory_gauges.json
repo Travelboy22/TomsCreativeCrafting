@@ -1,8 +1,8 @@
 {
   "name": "Factory Gauges",
   "icon": "create:factory_gauge",
-  "category": "tomscreativecrafting:basics",
-  "sortnum": 2,
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 8,
   "pages": [
     {
       "type": "patchouli:spotlight",

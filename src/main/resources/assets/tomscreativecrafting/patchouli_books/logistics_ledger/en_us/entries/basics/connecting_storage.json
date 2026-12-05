@@ -1,8 +1,8 @@
 {
   "name": "Connecting Storage",
   "icon": "toms_storage:inventory_interface",
-  "category": "tomscreativecrafting:basics",
-  "sortnum": 1,
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 7,
   "pages": [
     {
       "type": "patchouli:spotlight",

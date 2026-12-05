@@ -7,13 +7,13 @@ import net.minecraft.network.chat.Component;
 
 /** Draws the craft marks on terminal slots. */
 public final class TerminalOverlay {
-	public static final int ACCENT = 0xFF4FC3F7;
+	public static final int ACCENT = 0xFFFFC447;
 
 	private TerminalOverlay() {}
 
 	/**
 	 * Out of stock: the item is dimmed and labelled "Craft". In stock: a small "+" in the corner
-	 * (Ctrl-click to order more).
+	 * (middle-click to order more).
 	 */
 	public static void drawBadge(GuiGraphics g, int x, int y, boolean outOfStock) {
 		Font font = Minecraft.getInstance().font;
