@@ -12,7 +12,7 @@ import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import com.simibubi.create.content.logistics.packager.PackagingRequest;
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
-import com.tom.storagemod.block.entity.InventoryInterfaceBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import dev.travelboy.tomscreativecrafting.logistics.InterfaceLinks;
 
@@ -25,7 +25,7 @@ public abstract class PackagerLinkBlockEntityMixin {
 	@Inject(method = "fetchSummaryFromPackager", at = @At("HEAD"), cancellable = true)
 	private void tcc$storageSummary(IdentifiedInventory ignored, CallbackInfoReturnable<InventorySummary> cir) {
 		PackagerLinkBlockEntity self = (PackagerLinkBlockEntity) (Object) this;
-		InventoryInterfaceBlockEntity iface = InterfaceLinks.attached(self);
+		BlockEntity iface = InterfaceLinks.attached(self);
 		if (iface != null)
 			cir.setReturnValue(InterfaceLinks.summary(self, iface, ignored));
 	}
@@ -34,7 +34,7 @@ public abstract class PackagerLinkBlockEntityMixin {
 	private void tcc$storageRequest(ItemStack stack, int amount, String address, int linkIndex, MutableBoolean finalLink, int orderId,
 		PackageOrderWithCrafts context, IdentifiedInventory ignored, CallbackInfoReturnable<Pair<PackagerBlockEntity, PackagingRequest>> cir) {
 		PackagerLinkBlockEntity self = (PackagerLinkBlockEntity) (Object) this;
-		InventoryInterfaceBlockEntity iface = InterfaceLinks.attached(self);
+		BlockEntity iface = InterfaceLinks.attached(self);
 		if (iface != null)
 			cir.setReturnValue(InterfaceLinks.processRequest(self, iface, stack, amount, address, linkIndex, finalLink, orderId, context, ignored));
 	}

@@ -66,7 +66,7 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
 			return;
 		List<ItemStack> craftables = ClientState.craftables();
-		if (craftables.isEmpty())
+		if (craftables.isEmpty() || !dev.travelboy.tomscreativecrafting.ClientConfig.SHOW_CRAFTABLES.get())
 			return;
 		List<TerminalItemStack> sorted = tcc$menu().itemListClientSorted;
 		var present = ItemKey.<Boolean>newMap();

@@ -327,6 +327,47 @@ public class OrderGameTests {
 		return n;
 	}
 
+	/**
+	 * KubeJS (only when installed, with the test script {@code kubejs/server_scripts/tcc_kubejs_test.js} in the run
+	 * folder): the script refuses orders of 13, counts finished orders on a scoreboard, reads the TCC binding and
+	 * adds a recipe through the schema.
+	 */
+	@GameTest(template = T, timeoutTicks = 600)
+	public static void kubeJsEventsAndSchema(GameTestHelper h) {
+		if (!dev.travelboy.tomscreativecrafting.compat.kubejs.KubeCompat.ACTIVE) {
+			h.succeed();
+			return;
+		}
+		var recipes = h.getLevel().getRecipeManager();
+		h.assertTrue(recipes.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("kjs_test", "paper_ledger")).isPresent(),
+			"the recipe added through the KubeJS schema is missing");
+		Rig rig = Rig.build(h, true);
+		rig.simpleRecipe();
+		rig.put(Items.COPPER_INGOT, 4);
+		CraftOrder[] order = new CraftOrder[1];
+		boolean[] returned = new boolean[1];
+		h.onEachTick(() -> {
+			if (order[0] == null && rig.seesCraftable(Items.LIGHTNING_ROD)) {
+				OrderManager.PlaceResult r = rig.orders().place(UUID.randomUUID(), "tester", rig.terminalNetworks(), new ItemStack(Items.LIGHTNING_ROD),
+					13, h.getLevel().getGameTime());
+				h.assertTrue(r instanceof OrderManager.PlaceResult.Failed f && f.reason().getString().contains("13"),
+					"the script should refuse 13: " + r);
+				order[0] = rig.order(Items.LIGHTNING_ROD, 1);
+			}
+			if (order[0] != null && !returned[0] && rig.count(Items.COPPER_INGOT) == 2) {
+				returned[0] = true;
+				rig.put(Items.LIGHTNING_ROD, 1);
+			}
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(order[0] != null && order[0].state == CraftOrder.State.DONE, "order not done");
+			var board = h.getLevel().getScoreboard();
+			var obj = board.getObjective("tcc_kjs");
+			h.assertTrue(obj != null && board.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly("finished"), obj).get() >= 1,
+				"orderFinished did not run");
+		});
+	}
+
 	/** An order waits while ingredients are missing and continues when they appear. */
 	@GameTest(template = T, timeoutTicks = 600)
 	public static void orderWaitsForMissingIngredients(GameTestHelper h) {

@@ -22,6 +22,7 @@ public class TomsCreativeCrafting {
 
 	public TomsCreativeCrafting(IEventBus modBus, ModContainer container) {
 		container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+		container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 		modBus.addListener(TomsCreativeCrafting::registerPayloads);
 		dev.travelboy.tomscreativecrafting.book.LedgerBook.register(modBus);
 		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
