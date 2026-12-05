@@ -65,10 +65,10 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * Dev-only {@code /tccshowcase}: clears the area around the world origin (or a given origin) and builds a labelled
- * factory. Tom's storage and its terminals on one Inventory Cable; a link (Inventory Interface, Packager, Stock Link)
- * putting the storage on a Create network; and three stations (furnace, 3x3 mechanical crafters, basin and mixer),
- * each with its own sender: an Inventory Interface and a Packager with a sign naming the station's address. Orders
- * are packed at the station and fall down a chute into the machine's packager, so no hoppers or filters are needed.
+ * factory. Tom's storage and its terminals on one Inventory Cable; an Interface Link (a Stock Link straight on an
+ * Inventory Interface) putting the storage on a Create network; three machines (furnace, 3x3 mechanical crafters,
+ * basin and mixer) fed straight from storage through a packager with a sign naming their address; and a blast furnace
+ * reached the Frogport way (a sender packager under a Frogport, a chain conveyor, a Frogport with the address).
  * Factory gauges in front hold the recipes, including chains across stations. {@code all} builds the combined world
  * with Tom's Applicable Energies, {@code together} the shared area.
  */
@@ -113,7 +113,7 @@ public final class ShowcaseCommand {
 	}
 
 	/** Origins of the three areas of the combined showcase world. */
-	static final BlockPos ALL_CREATE = new BlockPos(-36, -60, 0), ALL_TOGETHER = new BlockPos(0, -60, 0),
+	static final BlockPos ALL_CREATE = new BlockPos(-44, -60, 0), ALL_TOGETHER = new BlockPos(0, -60, 0),
 		ALL_PROVIDERS = new BlockPos(32, -60, 0);
 
 	static void buildAll(CommandSourceStack source) {
@@ -135,7 +135,7 @@ public final class ShowcaseCommand {
 		for (int x = ALL_CREATE.getX() - 6; x <= ALL_PROVIDERS.getX() + 30; x++)
 			for (int z = 13; z <= 15; z++)
 				level.setBlock(new BlockPos(x, -61, z), Blocks.STONE_BRICKS.defaultBlockState(), 2);
-		title(quiet, ALL_CREATE.offset(8, 10, -2), "Tom's Creative Crafting", "Create factory gauges, fed by packages");
+		title(quiet, ALL_CREATE.offset(13, 10, -2), "Tom's Creative Crafting", "Create factory gauges on Tom's storage");
 		title(quiet, ALL_TOGETHER.offset(8, 10, -2), "Both Together", "One storage, one terminal, chains across both mods");
 		title(quiet, ALL_PROVIDERS.offset(9, 10, -2), "Tom's Applicable Energies", "Pattern Providers on Tom's cables");
 		run(quiet, String.format("setworldspawn %d %d %d", ALL_TOGETHER.getX() + 6, ALL_TOGETHER.getY(), 14));
@@ -152,16 +152,17 @@ public final class ShowcaseCommand {
 			StringTag.quoteAndEscape(json)));
 	}
 
-	/**
-	 * A station's sender: an Inventory Interface on a cable riser (from the cable at z = -3), a Packager on it facing
-	 * the viewer, and a sign on the packager naming the address. Orders for that address are packed here.
-	 */
-	static void sender(ServerLevel level, int x, int y, String address, Direction signSide) {
-		for (int ry = 1; ry < y; ry++)
-			cable(level, p(x, ry, -3));
-		set(level, p(x, y, -3), Content.invInterface.get().defaultBlockState());
-		BlockPos packager = p(x, y, -2);
-		set(level, packager, AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.SOUTH));
+	/** An Interface Link: an Inventory Interface on the cable with a Stock Link straight on top. */
+	static void interfaceLink(ServerLevel level, int x, int y, int z, UUID net) {
+		set(level, p(x, y, z), Content.invInterface.get().defaultBlockState());
+		set(level, p(x, y + 1, z), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
+			.setValue(PackagerLinkBlock.FACING, Direction.SOUTH));
+		((PackagerLinkBlockEntity) level.getBlockEntity(p(x, y + 1, z))).behaviour.freqId = net;
+	}
+
+	/** A Packager feeding a machine, with a sign on one side naming its address (Create's way of naming a packager). */
+	static void addressedPackager(ServerLevel level, BlockPos packager, Direction facing, Direction signSide, String address) {
+		set(level, packager, AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, facing));
 		BlockPos signPos = packager.relative(signSide);
 		set(level, signPos, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, signSide));
 		if (level.getBlockEntity(signPos) instanceof SignBlockEntity sign) {
@@ -172,6 +173,33 @@ public final class ShowcaseCommand {
 			pk.updateSignAddress();
 	}
 
+	/** A Frogport on top of a packager, hooked onto the loop of a chain conveyor, with its address. */
+	static void frogport(ServerLevel level, BlockPos pos, BlockPos conveyor, float angle, String address) {
+		set(level, pos, AllBlocks.PACKAGE_FROGPORT.getDefaultState());
+		if (!(level.getBlockEntity(pos) instanceof com.simibubi.create.content.logistics.packagePort.PackagePortBlockEntity port))
+			return;
+		port.target = new com.simibubi.create.content.logistics.packagePort.PackagePortTarget.ChainConveyorFrogportTarget(
+			conveyor.subtract(pos), angle, java.util.Optional.empty(), false);
+		port.target.setup(port, level, pos);
+		port.target.register(port, level, pos);
+		port.addressFilter = address;
+		port.filterChanged();
+		port.notifyUpdate();
+	}
+
+	/** Two chain conveyors joined by a chain. */
+	static void chain(ServerLevel level, BlockPos a, BlockPos b) {
+		set(level, a, AllBlocks.CHAIN_CONVEYOR.getDefaultState());
+		set(level, b, AllBlocks.CHAIN_CONVEYOR.getDefaultState());
+		var ca = (com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity) level.getBlockEntity(a);
+		var cb = (com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity) level.getBlockEntity(b);
+		// placed in code the conveyors have not set themselves up yet
+		ca.prepareStats();
+		cb.prepareStats();
+		ca.addConnectionTo(b);
+		cb.addConnectionTo(a);
+	}
+
 	static BlockPos p(int x, int y, int z) {
 		return ORIGIN.offset(x, y, z);
 	}
@@ -179,6 +207,7 @@ public final class ShowcaseCommand {
 	/** Builds the showcase with its origin (ground level, superflat) at {@code origin}; {@code standalone} also sets the spawn and hands out the kit. */
 	public static void build(CommandSourceStack source, BlockPos origin, boolean standalone) {
 		ORIGIN = origin;
+		clearTo = 30;
 		ServerLevel level = source.getServer().overworld();
 		UUID net = UUID.randomUUID();
 		clear(level, source);
@@ -188,7 +217,8 @@ public final class ShowcaseCommand {
 		barrel(level, p(1, 0, -1), new ItemStack(Items.RAW_IRON, 32), new ItemStack(Items.COBBLESTONE, 32),
 			new ItemStack(Items.IRON_INGOT, 2));
 		barrel(level, p(2, 1, -1), new ItemStack(Items.SAND, 16), new ItemStack(Items.OAK_LOG, 16));
-		barrel(level, p(2, 0, -2), new ItemStack(Items.ANDESITE, 32));
+		barrel(level, p(2, 0, -2), new ItemStack(Items.ANDESITE, 32), new ItemStack(Items.RAW_GOLD, 16),
+			new ItemStack(Items.RAW_COPPER, 16));
 		set(level, p(2, 0, 0), Content.terminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
 		cable(level, p(3, 0, -1));
 		set(level, p(3, 0, 0), Content.craftingTerminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
@@ -197,21 +227,14 @@ public final class ShowcaseCommand {
 		cable(level, p(3, 0, -1));
 		cable(level, p(3, 0, -2));
 		cable(level, p(3, 0, -3));
-		for (int x = 3; x <= 18; x++)
+		for (int x = 3; x <= 26; x++)
 			cable(level, p(x, 0, -3));
 
-		// --- The link: an Inventory Interface with a Packager and a Stock Link puts the storage on the network ---
-		cable(level, p(5, 1, -3));
-		set(level, p(5, 2, -3), Content.invInterface.get().defaultBlockState());
-		set(level, p(5, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.SOUTH));
-		set(level, p(5, 3, -2), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
-			.setValue(PackagerLinkBlock.FACING, Direction.SOUTH));
-		((PackagerLinkBlockEntity) level.getBlockEntity(p(5, 3, -2))).behaviour.freqId = net;
+		// --- The link: a Stock Link straight on an Inventory Interface puts the whole storage on the network -----
+		interfaceLink(level, 5, 1, -3, net);
 
-		// --- Furnace station: its own sender packager (sign "furnace") drops packages down a chute ------------
-		sender(level, 8, 4, "furnace", Direction.SOUTH);
-		set(level, p(8, 3, -2), AllBlocks.CHUTE.getDefaultState());
-		set(level, p(8, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
+		// --- Furnace: a packager with a sign on top of it. Orders for "furnace" go straight into it -------------
+		addressedPackager(level, p(8, 2, -2), Direction.UP, Direction.SOUTH, "furnace");
 		set(level, p(8, 1, -2), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
 		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(8, 1, -2))).setItem(1, new ItemStack(Items.COAL, 64));
 		// results: a chute under the furnace drops them into an Inventory Interface in the floor
@@ -219,10 +242,8 @@ public final class ShowcaseCommand {
 		set(level, p(8, -1, -2), Content.invInterface.get().defaultBlockState());
 		cable(level, p(8, -1, -3));
 
-		// --- Crafting station: 3x3 mechanical crafters, sender (sign "crafter") above the packager behind them --
-		sender(level, 12, 4, "crafter", Direction.SOUTH);
-		set(level, p(12, 3, -2), AllBlocks.CHUTE.getDefaultState());
-		set(level, p(12, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.NORTH));
+		// --- Crafting: 3x3 mechanical crafters, the packager behind them puts each ingredient in its slot ------
+		addressedPackager(level, p(12, 2, -2), Direction.NORTH, Direction.EAST, "crafter");
 		List<BlockPos> crafters = new ArrayList<>();
 		for (int y = 3; y >= 1; y--)
 			for (int x = 11; x <= 13; x++) {
@@ -240,10 +261,8 @@ public final class ShowcaseCommand {
 		set(level, p(11, 0, -1), Content.invInterface.get().defaultBlockState());
 		cable(level, p(11, 0, -2));
 
-		// --- Mixing station: sender (sign "mixer") above the packager behind the basin ------------------------
-		sender(level, 17, 3, "mixer", Direction.EAST);
-		set(level, p(17, 2, -2), AllBlocks.CHUTE.getDefaultState());
-		set(level, p(17, 1, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.NORTH));
+		// --- Mixing: the packager behind the basin -----------------------------------------------------------
+		addressedPackager(level, p(17, 1, -2), Direction.NORTH, Direction.EAST, "mixer");
 		set(level, p(17, 0, -1), AllBlocks.ANDESITE_CASING.getDefaultState());
 		set(level, p(17, 1, -1), AllBlocks.BASIN.getDefaultState());
 		set(level, p(17, 3, -1), AllBlocks.MECHANICAL_MIXER.getDefaultState());
@@ -254,6 +273,22 @@ public final class ShowcaseCommand {
 		set(level, p(18, -1, -1), Content.invInterface.get().defaultBlockState());
 		cable(level, p(18, -1, -2));
 		cable(level, p(18, -1, -3));
+
+		// --- The Frogport way: a sender packager under a Frogport, a chain conveyor, a Frogport on the machine ---
+		// sender: an Inventory Interface on the cable, a packager facing up out of it, a Frogport on top
+		set(level, p(22, 1, -3), Content.invInterface.get().defaultBlockState());
+		set(level, p(22, 2, -3), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
+		chain(level, p(22, 3, -6), p(27, 3, -6));
+		motor(level, p(22, 2, -6), Direction.UP, 32);
+		frogport(level, p(22, 3, -3), p(22, 3, -6), 0f, "storage");
+		// the machine: a blast furnace with a packager on it and a Frogport (address "blast") on the packager
+		set(level, p(27, 1, -2), Blocks.BLAST_FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
+		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(27, 1, -2))).setItem(1, new ItemStack(Items.COAL, 64));
+		set(level, p(27, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
+		frogport(level, p(27, 3, -2), p(27, 3, -6), 0f, "blast");
+		set(level, p(27, 0, -2), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(27, -1, -2), Content.invInterface.get().defaultBlockState());
+		cable(level, p(27, -1, -3));
 
 		// --- Factory gauges: the recipes, in front of their stations --------------------------------------
 		FactoryPanelBehaviour rawIron = panel(level, p(8, 0, 2), PanelSlot.BOTTOM_LEFT, Items.RAW_IRON, net);
@@ -286,6 +321,13 @@ public final class ShowcaseCommand {
 		FactoryPanelBehaviour alloy = panel(level, p(17, 0, 2), PanelSlot.TOP_LEFT, AllItems.ANDESITE_ALLOY.get(), net);
 		recipe(alloy, "mixer", 1, null, andesite, 1, nugget, 1);
 
+		FactoryPanelBehaviour rawGold = panel(level, p(27, 0, 2), PanelSlot.BOTTOM_LEFT, Items.RAW_GOLD, net);
+		FactoryPanelBehaviour gold = panel(level, p(27, 0, 2), PanelSlot.TOP_LEFT, Items.GOLD_INGOT, net);
+		FactoryPanelBehaviour rawCopper = panel(level, p(27, 0, 2), PanelSlot.BOTTOM_RIGHT, Items.RAW_COPPER, net);
+		FactoryPanelBehaviour copper = panel(level, p(27, 0, 2), PanelSlot.TOP_RIGHT, Items.COPPER_INGOT, net);
+		recipe(gold, "blast", 1, null, rawGold, 1);
+		recipe(copper, "blast", 1, null, rawCopper, 1);
+
 		labels(level, source);
 		if (!standalone)
 			return;
@@ -311,24 +353,23 @@ public final class ShowcaseCommand {
 			"into one storage. The Storage Terminal and",
 			"Crafting Terminal show all of it. Open the",
 			"Storage Terminal to order crafts.");
-		text(quiet, 5.5, 4.4, -1.5, "2. The Link to Create",
-			"An Inventory Interface on the cable is a",
-			"door into the whole storage. The Packager",
-			"on it with a Stock Link puts the storage on",
-			"a Create logistics network for the gauges.");
-		text(quiet, 12.0, 7.6, -2.0, "3. Stations: no hoppers",
-			"Each station has its own Inventory Interface",
-			"and Packager, with a sign naming its address.",
-			"An order for that address is packed right",
-			"there and falls down a chute into the",
-			"machine's packager. Results come back",
-			"through an Inventory Interface.");
-		text(quiet, 8.5, 6.4, -1.5, "Furnace  [furnace]",
-			"Sender packager (sign: furnace),",
-			"chute, packager over the furnace.",
-			"A chute under the furnace drops",
+		text(quiet, 5.5, 3.6, -2.5, "2. The Link to Create",
+			"A Stock Link placed straight on an",
+			"Inventory Interface puts the whole storage",
+			"on a Create logistics network. No packager",
+			"is needed for the link itself.");
+		text(quiet, 12.0, 6.8, -2.0, "3. Way one: signs on the machines",
+			"Each machine has a Packager with a sign",
+			"naming its address. An order for that",
+			"address goes straight from the storage into",
+			"that packager, which fills the machine.",
+			"No sender, chute or hopper. Results come",
+			"back through an Inventory Interface.");
+		text(quiet, 8.5, 4.4, -1.0, "Furnace  [furnace]",
+			"Packager with a sign on the",
+			"furnace. A chute under it drops",
 			"the results into storage.");
-		text(quiet, 12.5, 5.6, 0.2, "Crafters  [crafter]",
+		text(quiet, 12.5, 5.0, 0.2, "Crafters  [crafter]",
 			"A 3x3 grid joined by wrench.",
 			"The packager behind puts each",
 			"ingredient in its recipe slot.",
@@ -340,14 +381,21 @@ public final class ShowcaseCommand {
 			"an iron nugget into alloy.",
 			"The basin pours it into the",
 			"chute beside it, down into storage.");
-		text(quiet, 10.75, 1.6, 3.6, "5. Factory Gauges: the recipes",
+		text(quiet, 24.5, 6.4, -2.5, "4. Way two: Frogports",
+			"No sign has the address \"blast\", so a",
+			"Packager on an Inventory Interface packs",
+			"the order. The Frogport on it throws the",
+			"package onto the chain conveyor; the",
+			"Frogport named \"blast\" catches it and",
+			"drops it into the blast furnace's packager.");
+		text(quiet, 14.0, 1.6, 3.6, "5. Factory Gauges: the recipes",
 			"Each panel watches one item and shows how",
 			"many the network has. Arrows into a panel",
 			"make it a recipe: each arrow is an",
 			"ingredient, its address names the station.",
 			"Arrows can come from other recipes, so one",
 			"order can run several stations in a row.");
-		text(quiet, 6.0, 0.8, -4.0, "4. The Cable",
+		text(quiet, 6.0, 0.8, -4.2, "The Cable",
 			"One Inventory Cable behind the stations",
 			"joins every interface to the connector.");
 		text(quiet, -1.5, 3.4, 5.0, "Tom's Creative Crafting Showcase",
@@ -364,6 +412,7 @@ public final class ShowcaseCommand {
 		sign(level, p(12, 0, 3), "Crafters", "ingot x3 > bucket", "ingot > 9 nuggets", "log > 4 planks");
 		sign(level, p(13, 0, 3), "Crafters", "8 planks > chest", "4 planks >", "crafting table");
 		sign(level, p(17, 0, 3), "Mixer", "andesite +", "iron nugget >", "andesite alloy");
+		sign(level, p(27, 0, 3), "Blast Furnace", "raw gold > gold", "raw copper >", "copper (Frogport)");
 
 		set(level, p(-2, 0, 5), Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
 		LecternBlock.tryPlaceBook(null, level, p(-2, 0, 5), level.getBlockState(p(-2, 0, 5)), ledger());
@@ -415,7 +464,10 @@ public final class ShowcaseCommand {
 		give(player, AllBlocks.SMART_CHUTE.asItem(), 4);
 		give(player, Content.invInterface.get().asItem(), 4);
 		give(player, Content.invCable.get().asItem(), 32);
-		give(player, Items.HOPPER, 8);
+		give(player, AllBlocks.PACKAGE_FROGPORT.asItem(), 2);
+		give(player, AllBlocks.CHAIN_CONVEYOR.asItem(), 2);
+		give(player, Items.CHAIN, 16);
+		give(player, Items.OAK_SIGN, 8);
 		player.teleportTo(source.getServer().overworld(), ORIGIN.getX() + 3.5, ORIGIN.getY(), ORIGIN.getZ() + 12.5,
 			180f, 15f);
 	}
@@ -428,22 +480,25 @@ public final class ShowcaseCommand {
 	// Building helpers
 	// =====================================================================================================
 
+	/** How far east (relative x) {@link #clear} reaches: the factory area is wider than the shared one. */
+	static int clearTo = 22;
+
 	static void clear(ServerLevel level, CommandSourceStack source) {
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
-		run(quiet, "kill @e[type=text_display,tag=" + TAG + "," + String.format("x=%d,y=%d,z=%d,dx=28,dy=12,dz=15", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-6)) + "]");
-		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=30,dy=12,dz=16]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
-			ORIGIN.getZ() - 6));
+		run(quiet, "kill @e[type=text_display,tag=" + TAG + "," + String.format("x=%d,y=%d,z=%d,dx=%d,dy=12,dz=15", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-6), clearTo + 6) + "]");
+		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=%d,dy=12,dz=16]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
+			ORIGIN.getZ() - 6, clearTo + 8));
 		// remove block entities' contents first so nothing drops
-		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -6), p(22, 9, 9)))
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -6), p(clearTo, 9, 9)))
 			if (level.getBlockEntity(pos) instanceof Container c)
 				c.clearContent();
-		for (BlockPos pos : BlockPos.betweenClosed(p(-6, 0, -6), p(22, 9, 9)))
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, 0, -6), p(clearTo, 9, 9)))
 			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
-		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -6), p(22, -1, 9)))
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -6), p(clearTo, -1, 9)))
 			level.setBlock(pos, Blocks.POLISHED_ANDESITE.defaultBlockState(), 2 | 16);
-		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=30,dy=12,dz=16]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
-			ORIGIN.getZ() - 6));
-		run(quiet, "kill @e[type=create:package," + String.format("x=%d,y=%d,z=%d,dx=28,dy=12,dz=15", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-6)) + "]");
+		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=%d,dy=12,dz=16]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
+			ORIGIN.getZ() - 6, clearTo + 8));
+		run(quiet, "kill @e[type=create:package," + String.format("x=%d,y=%d,z=%d,dx=%d,dy=12,dz=15", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-6), clearTo + 6) + "]");
 	}
 
 	static void run(CommandSourceStack source, String command) {

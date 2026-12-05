@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "If an order waits for delivery for a long time, follow the package: is it sitting in a chute above a busy machine, or did it come out of a packager with no chute under it?$(br2)Check that the station's sign spells the same address as the gauge."
+      "text": "If an order waits for delivery for a long time, look at the machine: is it full or out of fuel? Items only go in when the machine has room, and they wait in storage until then.$(br2)Check that the sign (or Frogport) spells the same address as the gauge."
     },
     {
       "type": "patchouli:text",

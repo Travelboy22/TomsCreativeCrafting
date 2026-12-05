@@ -6,7 +6,10 @@
   "mixins": [
     "FactoryPanelBehaviourMixin",
     "InventoryInterfaceBlockEntityMixin",
+    "LogisticsManagerMixin",
     "PackagerBlockEntityMixin",
+    "PackagerLinkBlockEntityMixin",
+    "PackagerSendMixin",
     "RequestPromiseQueueMixin",
     "StorageTerminalMenuAccessor",
     "StorageTerminalMenuMixin"

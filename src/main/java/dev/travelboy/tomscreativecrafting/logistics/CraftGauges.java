@@ -106,8 +106,7 @@ public final class CraftGauges {
 			PackageOrderWithCrafts order = new PackageOrderWithCrafts(new PackageOrder(new ArrayList<>(e.getValue())),
 				context.orderedCrafts());
 			requests.add(generic ? FactoryLogisticsCompat.find(e.getKey(), order, g.recipeAddress)
-				: StationPackagers.redirect(g.getWorld(),
-					LogisticsManager.findPackagersForRequest(e.getKey(), order, null, g.recipeAddress), g.recipeAddress));
+				: LogisticsManager.findPackagersForRequest(e.getKey(), order, null, g.recipeAddress));
 		}
 		for (Multimap<?, ?> r : requests) {
 			if (r.isEmpty())

@@ -11,11 +11,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Put items into the interface and they are stored somewhere in the storage. Take items out and they come from wherever they are kept.$(br2)That makes the interface the meeting point with Create: a packager placed against it can pack anything you own, and packages unpacked into it land in your storage."
+      "text": "Put items into the interface and they are stored somewhere in the storage. Take items out and they come from wherever they are kept.$(br2)That makes the interface the meeting point with Create: a Stock Link placed on it puts all your storage on a logistics network, and items unpacked into it land in your storage."
     },
     {
       "type": "patchouli:text",
-      "text": "You can have several interfaces on one storage. Each one is a door into the same storage.$(br2)A good factory uses one interface with a packager as the $(4)way out$() for ingredients, and more interfaces next to the machines as the $(4)way back in$() for finished items."
+      "text": "You can have several interfaces on one storage. Each one is a door into the same storage.$(br2)A good factory uses one interface with a Stock Link as the $(4)way out$() for ingredients, and more interfaces next to the machines as the $(4)way back in$() for finished items."
     }
   ]
 }

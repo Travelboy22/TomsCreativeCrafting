@@ -64,6 +64,7 @@ public final class TogetherShowcase {
 	public static void build(CommandSourceStack source, BlockPos origin, boolean standalone) {
 		ServerLevel level = source.getServer().overworld();
 		ShowcaseCommand.ORIGIN = origin;
+		ShowcaseCommand.clearTo = 22;
 		clear(level, source);
 		UUID net = UUID.randomUUID();
 
@@ -80,16 +81,9 @@ public final class TogetherShowcase {
 		for (int x = 3; x <= 16; x++)
 			cable(level, p(x, 0, -3));
 
-		// --- Create side: the link (interface, packager, stock link) and a furnace station with its own sender ----
-		cable(level, p(5, 1, -3));
-		set(level, p(5, 2, -3), Content.invInterface.get().defaultBlockState());
-		set(level, p(5, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.SOUTH));
-		set(level, p(5, 3, -2), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
-			.setValue(PackagerLinkBlock.FACING, Direction.SOUTH));
-		((PackagerLinkBlockEntity) level.getBlockEntity(p(5, 3, -2))).behaviour.freqId = net;
-		ShowcaseCommand.sender(level, 8, 4, "furnace", Direction.SOUTH);
-		set(level, p(8, 3, -2), AllBlocks.CHUTE.getDefaultState());
-		set(level, p(8, 2, -2), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
+		// --- Create side: a Stock Link on an Inventory Interface, and a furnace with a signed packager on it ------
+		ShowcaseCommand.interfaceLink(level, 5, 1, -3, net);
+		ShowcaseCommand.addressedPackager(level, p(8, 2, -2), Direction.UP, Direction.SOUTH, "furnace");
 		set(level, p(8, 1, -2), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
 		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(8, 1, -2))).setItem(1, new ItemStack(Items.COAL, 64));
 		set(level, p(8, 0, -2), AllBlocks.CHUTE.getDefaultState());
@@ -124,11 +118,11 @@ public final class TogetherShowcase {
 			"make: Create factory gauges (left) and",
 			"Pattern Providers (right). One order screen,",
 			"one orders list.");
-		text(quiet, 7.0, 7.6, -0.5, "Create Factory Gauge",
+		text(quiet, 7.0, 5.6, -0.5, "Create Factory Gauge",
 			"Raw iron to iron ingot, and stone to smooth",
-			"stone. The station's own packager (sign:",
-			"furnace) drops packages down the chute into",
-			"the furnace's packager. No hoppers needed.");
+			"stone. The Stock Link sits right on an",
+			"Inventory Interface; orders for \"furnace\" go",
+			"straight into the packager with that sign.");
 		text(quiet, 14.0, 3.6, -1.5, "Pattern Providers",
 			"Left: furnace, cobblestone to stone.",
 			"Right: crafting table, buckets and nuggets.",

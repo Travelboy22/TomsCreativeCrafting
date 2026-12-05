@@ -216,6 +216,105 @@ public class OrderGameTests {
 		});
 	}
 
+	/**
+	 * Interface Link: a Stock Link straight on the Inventory Interface (no packager there). An order's ingredients go
+	 * straight out of storage into the packager whose sign names the recipe's address, which unpacks them into the
+	 * chest under it.
+	 */
+	@GameTest(template = T, timeoutTicks = 600)
+	public static void interfaceLinkDeliversToSignedPackager(GameTestHelper h) {
+		if (dev.travelboy.tomscreativecrafting.logistics.FactoryLogisticsCompat.active()) {
+			h.succeed(); // Create: Factory Logistics sends through its own path; Interface Links are not supported there
+			return;
+		}
+		Rig rig = Rig.build(h, false);
+		BlockPos link = INTERFACE.above();
+		h.setBlock(link, AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
+			.setValue(PackagerLinkBlock.FACING, Direction.NORTH));
+		((PackagerLinkBlockEntity) h.getBlockEntity(link)).behaviour.freqId = rig.net;
+		BlockPos machine = new BlockPos(6, 1, 5), packager = machine.above(), sign = packager.south();
+		h.setBlock(machine, Blocks.CHEST);
+		h.setBlock(packager, AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
+		h.setBlock(sign, Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(net.minecraft.world.level.block.WallSignBlock.FACING, Direction.SOUTH));
+		((net.minecraft.world.level.block.entity.SignBlockEntity) h.getBlockEntity(sign)).setText(
+			new net.minecraft.world.level.block.entity.SignText().setMessage(0, net.minecraft.network.chat.Component.literal("factory")), true);
+		((com.simibubi.create.content.logistics.packager.PackagerBlockEntity) h.getBlockEntity(packager)).updateSignAddress();
+		rig.simpleRecipe();
+		rig.put(Items.COPPER_INGOT, 6);
+		CraftOrder[] order = new CraftOrder[1];
+		h.onEachTick(() -> {
+			if (order[0] == null && rig.seesCraftable(Items.LIGHTNING_ROD))
+				order[0] = rig.order(Items.LIGHTNING_ROD, 2);
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(order[0] != null, "the terminal does not see the gauge through the Interface Link");
+			Container target = (Container) h.getBlockEntity(machine);
+			int arrived = 0;
+			for (int i = 0; i < target.getContainerSize(); i++)
+				if (target.getItem(i).is(Items.COPPER_INGOT))
+					arrived += target.getItem(i).getCount();
+			h.assertValueEqual(arrived, 4, "copper in the machine");
+			h.assertValueEqual(rig.count(Items.COPPER_INGOT), 2, "copper left in storage");
+		});
+	}
+
+	/**
+	 * The showcase builds without errors: the Interface Link reaches the network, the signed packagers have their
+	 * addresses, the chain conveyors are joined and both Frogports hang on the chain with their addresses.
+	 */
+	@GameTest(template = T, timeoutTicks = 1200)
+	public static void showcaseBuilds(GameTestHelper h) {
+		BlockPos origin = h.absolutePos(BlockPos.ZERO).offset(0, 0, 400);
+		// no player is near: keep the area's chunks ticking, as they would be around a player
+		for (int cx = (origin.getX() - 8) >> 4; cx <= (origin.getX() + 32) >> 4; cx++)
+			for (int cz = (origin.getZ() - 8) >> 4; cz <= (origin.getZ() + 10) >> 4; cz++)
+				h.getLevel().setChunkForced(cx, cz, true);
+		ShowcaseCommand.build(h.getLevel().getServer().createCommandSourceStack().withLevel(h.getLevel()).withSuppressedOutput(), origin,
+			false);
+		var level = h.getLevel();
+		boolean[] placed = new boolean[1];
+		h.onEachTick(() -> {
+			if (placed[0] || h.getTick() < 40)
+				return;
+			// the parts are in place
+			h.assertTrue(level.getBlockEntity(origin.offset(5, 2, -3)) instanceof PackagerLinkBlockEntity link
+				&& dev.travelboy.tomscreativecrafting.logistics.InterfaceLinks.attached(link) != null, "Interface Link");
+			for (int[] pk : new int[][] { { 8, 2, -2 }, { 12, 2, -2 }, { 17, 1, -2 } })
+				h.assertTrue(level.getBlockEntity(origin.offset(pk[0], pk[1], pk[2])) instanceof com.simibubi.create.content.logistics.packager.PackagerBlockEntity p
+					&& p.signBasedAddress != null && !p.signBasedAddress.isBlank(), "signed packager at " + java.util.Arrays.toString(pk));
+			var a = (com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity) level.getBlockEntity(origin.offset(22, 3, -6));
+			h.assertTrue(a.connections.contains(new BlockPos(5, 0, 0)), "chain joined: " + a.connections);
+			h.assertTrue(Math.abs(a.getSpeed()) > 0, "chain turning");
+			for (String[] fp : new String[][] { { "22", "storage" }, { "27", "blast" } }) {
+				BlockPos pos = origin.offset(Integer.parseInt(fp[0]), 3, fp[0].equals("22") ? -3 : -2);
+				var port = (com.simibubi.create.content.logistics.packagePort.PackagePortBlockEntity) level.getBlockEntity(pos);
+				h.assertTrue(port != null && port.target != null && fp[1].equals(port.addressFilter), "frogport " + fp[1] + ": " + port);
+			}
+			// real orders: iron straight into the furnace, gold the Frogport way into the blast furnace
+			// (not with Create: Factory Logistics, which sends through its own path)
+			if (dev.travelboy.tomscreativecrafting.logistics.FactoryLogisticsCompat.active()) {
+				placed[0] = true;
+				h.succeed();
+				return;
+			}
+			Set<UUID> nets = TerminalLinks.networksFor(level, origin.offset(2, 0, 0));
+			if (nets.isEmpty())
+				return;
+			placed[0] = true;
+			OrderManager om = OrderManager.get(level.getServer());
+			for (Item item : new Item[] { Items.IRON_INGOT, Items.GOLD_INGOT })
+				if (!(om.place(UUID.randomUUID(), "tester", nets, new ItemStack(item), 1, level.getGameTime()) instanceof OrderManager.PlaceResult.Placed p))
+					throw new net.minecraft.gametest.framework.GameTestAssertException("order not placed: " + item);
+		});
+		h.succeedWhen(() -> {
+			h.assertTrue(placed[0], "terminal does not reach the network");
+			var furnace = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(origin.offset(8, 1, -2));
+			var blast = (net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) level.getBlockEntity(origin.offset(27, 1, -2));
+			h.assertTrue(!furnace.getItem(0).isEmpty() || !furnace.getItem(2).isEmpty(), "raw iron never reached the furnace");
+			h.assertTrue(!blast.getItem(0).isEmpty() || !blast.getItem(2).isEmpty(), "raw gold never reached the blast furnace");
+		});
+	}
+
 	/** An order waits while ingredients are missing and continues when they appear. */
 	@GameTest(template = T, timeoutTicks = 600)
 	public static void orderWaitsForMissingIngredients(GameTestHelper h) {

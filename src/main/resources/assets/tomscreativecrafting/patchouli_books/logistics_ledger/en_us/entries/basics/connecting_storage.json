@@ -11,13 +11,12 @@
     },
     {
       "type": "patchouli:spotlight",
-      "item": "create:packager",
-      "text": "Put a Packager against the interface. It now packs items straight out of your storage and unpacks anything sent to it back in."
+      "item": "create:stock_link",
+      "text": "Tune a Stock Link to your factory's logistics network and place it straight on the interface. From now on your whole storage counts as stock for that network. No packager is needed for this: we call it an $(4)Interface Link$()."
     },
     {
-      "type": "patchouli:spotlight",
-      "item": "create:stock_link",
-      "text": "Finally, tune a Stock Link to your factory's logistics network and place it on the packager. From now on your storage counts as stock for that network."
+      "type": "patchouli:text",
+      "text": "The older way still works too: a Packager against the interface with the Stock Link on the packager.$(br2)With $(4)Create: Factory Logistics$() installed, use that older way: Factory Logistics sends packages its own way, and the Interface Link does not take part in it."
     }
   ]
 }

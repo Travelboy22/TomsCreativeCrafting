@@ -6,11 +6,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Every order goes around the same loop:$(li)$(4)1.$() You order an item at the terminal.$(li)$(4)2.$() The gauge for that item asks the network for its ingredients.$(li)$(4)3.$() The station packager with that address (or the linked one) packs them into a package."
+      "text": "Every order goes around the same loop:$(li)$(4)1.$() You order an item at the terminal.$(li)$(4)2.$() The gauge for that item asks the network for its ingredients.$(li)$(4)3.$() Your storage hands them over: straight into the packager whose sign has the address, or packed and sent by Frogport."
     },
     {
       "type": "patchouli:text",
-      "text": "$(li)$(4)4.$() The package drops down a chute (or rides a belt or frogport) to the machine.$(li)$(4)5.$() A packager there unpacks it into the machine.$(li)$(4)6.$() The machine makes the item.$(li)$(4)7.$() The item goes into any Inventory Interface on your storage, and the terminal shows it."
+      "text": "$(li)$(4)4.$() The packager at the machine unpacks the items into it.$(li)$(4)5.$() The machine makes the item.$(li)$(4)6.$() The item goes into any Inventory Interface on your storage, and the terminal shows it."
     },
     {
       "type": "patchouli:text",

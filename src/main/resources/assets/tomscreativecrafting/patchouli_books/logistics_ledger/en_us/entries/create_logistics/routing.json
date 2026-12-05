@@ -1,26 +1,28 @@
 {
-  "name": "Stations: Routing by Address",
+  "name": "Getting Items to Machines",
   "icon": "create:packager",
   "category": "tomscreativecrafting:create_logistics",
   "sortnum": 3,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "item": "create:packager",
-      "text": "The simplest way to get packages to a machine is a $(4)station$(): put an Inventory Interface on your cable next to the machine, a Packager on it, and a sign on the packager with the machine's address, for example $(4)furnace$()."
-    },
-    {
       "type": "patchouli:text",
-      "text": "When a gauge recipe with that address sends its ingredients, they are packed by the station's own packager, right next to the machine. A $(4)chute$() under it drops the package into the machine's packager, which unpacks it into the machine.$(br2)No hoppers, filters or package lines are needed."
-    },
-    {
-      "type": "patchouli:text",
-      "text": "Every Inventory Interface on one storage shows the same items, so any station can pack anything you own. Keep one packager with a $(4)Stock Link$() somewhere on the storage: that is what puts the storage on the Create network.$(br2)Give every station its own address."
+      "text": "A gauge recipe sends its ingredients to an $(4)address$(), like $(4)furnace$(). In Create a packager gets its address from a $(4)sign$() on it, and a Frogport from the name you type into it. Give every machine its own address.$(br2)With an Interface Link there are two ways for the items to get there."
     },
     {
       "type": "patchouli:spotlight",
-      "item": "create:package_filter",
-      "text": "Packages can also be routed the Create way: a Package Filter with an address in a Smart Chute or brass funnel lets only matching packages through. Frogports and postboxes route by address by themselves; hold W over them to learn how."
+      "item": "create:packager",
+      "title": "Way one: signs",
+      "text": "Put a Packager on the machine with a sign naming its address. Orders for that address go $(4)straight from your storage into that packager$(), which fills the machine. No sender packager, chute, belt or hopper is needed. The packager must be within 64 blocks of the Interface Link."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:package_frogport",
+      "title": "Way two: Frogports",
+      "text": "When no sign has the address, a Packager on one of your storage's Inventory Interfaces packs the order the normal Create way. Put a Frogport on that packager: it throws the package onto a $(4)chain conveyor$(), and the Frogport with that address catches it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Put the receiving Frogport on a packager that sits on the machine: the package goes into the packager and is unpacked into the machine.$(br2)Packages can also ride belts and chutes with $(4)Package Filters$() in Smart Chutes or brass funnels, as in plain Create."
     }
   ]
 }

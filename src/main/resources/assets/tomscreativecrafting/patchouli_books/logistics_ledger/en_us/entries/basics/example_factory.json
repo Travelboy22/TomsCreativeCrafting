@@ -6,15 +6,15 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "A small factory with three stations, each named by a sign:$(li)a $(4)furnace$() (furnace) for ingots, stone and glass,$(li)$(4)9 mechanical crafters$() (crafter) for crafting table recipes,$(li)a $(4)basin and mixer$() (mixer) for andesite alloy."
+      "text": "A small factory with four machines, each with an address:$(li)a $(4)furnace$() (furnace) for ingots, stone and glass,$(li)$(4)9 mechanical crafters$() (crafter) for crafting table recipes,$(li)a $(4)basin and mixer$() (mixer) for andesite alloy,$(li)a $(4)blast furnace$() (blast) reached by Frogport."
     },
     {
       "type": "patchouli:text",
-      "text": "One Inventory Cable runs behind everything. Each station has a $(4)sender$(): an Inventory Interface on the cable with a Packager on it and the address sign. Below the sender a chute drops each package into the machine's packager."
+      "text": "One Inventory Cable runs behind everything. A Stock Link sits straight on one Inventory Interface: that puts the storage on the network.$(br2)The furnace, crafters and mixer each have a Packager with a sign. Orders for them go straight from storage into that packager."
     },
     {
       "type": "patchouli:text",
-      "text": "$(4)Furnace:$() the machine's packager points up, above the furnace, and unpacks into the top slot. A chute under the furnace drops the results into an Inventory Interface in the floor."
+      "text": "$(4)Furnace:$() the packager points up, above the furnace, and unpacks into the top slot. A chute under the furnace drops the results into an Inventory Interface in the floor."
     },
     {
       "type": "patchouli:text",
@@ -26,7 +26,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Chains work across stations. Ordering andesite alloy with only raw iron in storage runs the furnace (ingot), then the crafters (9 nuggets), then the mixer (alloy), each step waiting for the one before."
+      "text": "$(4)Blast furnace:$() no sign says $(4)blast$(), so a packager on an Inventory Interface packs the order and a Frogport on it sends it along a chain conveyor. The Frogport named $(4)blast$() drops it into the packager on the blast furnace."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Chains work across machines. Ordering andesite alloy with only raw iron in storage runs the furnace (ingot), then the crafters (9 nuggets), then the mixer (alloy), each step waiting for the one before."
     }
   ]
 }

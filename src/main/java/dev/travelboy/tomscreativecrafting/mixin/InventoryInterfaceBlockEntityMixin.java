@@ -9,13 +9,15 @@ import com.tom.storagemod.block.entity.InventoryInterfaceBlockEntity;
 
 import dev.travelboy.tomscreativecrafting.toms.InterfaceRegistry;
 
-/** Loaded Inventory Interfaces register so terminals can find packagers on them. */
+/** Loaded Inventory Interfaces register so terminals can find packagers on them, and check their Stock Links. */
 @Mixin(value = InventoryInterfaceBlockEntity.class, remap = false)
 public abstract class InventoryInterfaceBlockEntityMixin {
 	@Inject(method = "updateServer", at = @At("HEAD"))
 	private void tcc$register(CallbackInfo ci) {
 		InventoryInterfaceBlockEntity self = (InventoryInterfaceBlockEntity) (Object) this;
-		if (self.getLevel() != null && self.getLevel().getGameTime() % 20 == 0)
+		if (self.getLevel() != null && self.getLevel().getGameTime() % 20 == 0) {
 			InterfaceRegistry.add(self);
+			dev.travelboy.tomscreativecrafting.logistics.InterfaceLinks.refresh(self);
+		}
 	}
 }
