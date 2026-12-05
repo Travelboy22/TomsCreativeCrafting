@@ -2,5 +2,5 @@
   "name": "Ordering",
   "description": "Placing orders and following them. Entries open up as you use the system.",
   "icon": "toms_storage:storage_terminal",
-  "sortnum": 1
+  "sortnum": 3
 }

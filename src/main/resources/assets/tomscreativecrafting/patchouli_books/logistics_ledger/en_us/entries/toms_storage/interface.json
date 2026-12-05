@@ -1,0 +1,21 @@
+{
+  "name": "Inventory Interface",
+  "icon": "toms_storage:inventory_interface",
+  "category": "tomscreativecrafting:toms_storage",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "toms_storage:inventory_interface",
+      "text": "An Inventory Interface placed on your cables, or next to the connector, acts like one giant chest that holds your whole storage.$(br2)Anything that can use a chest can now use your storage: hoppers, pipes and Create's packagers."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Put items into the interface and they are stored somewhere in the storage. Take items out and they come from wherever they are kept.$(br2)That makes the interface the meeting point with Create: a packager placed against it can pack anything you own, and packages unpacked into it land in your storage."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "You can have several interfaces on one storage. Each one is a door into the same storage.$(br2)A good factory uses one interface with a packager as the $(4)way out$() for ingredients, and more interfaces next to the machines as the $(4)way back in$() for finished items."
+    }
+  ]
+}

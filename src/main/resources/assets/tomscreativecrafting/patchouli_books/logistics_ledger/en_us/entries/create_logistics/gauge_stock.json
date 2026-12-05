@@ -1,0 +1,17 @@
+{
+  "name": "Factory Gauges: Stock",
+  "icon": "create:factory_gauge",
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:factory_gauge",
+      "text": "A Factory Gauge holds up to four panels. Tune it to your network first: hold it, right-click your Stock Link, then place it anywhere, for example on a wall or the floor."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Right-click a panel with an item. The panel now watches that item and shows how many of it the whole network has.$(br2)Click an empty spot of the gauge with another Factory Gauge to add more panels to it."
+    }
+  ]
+}

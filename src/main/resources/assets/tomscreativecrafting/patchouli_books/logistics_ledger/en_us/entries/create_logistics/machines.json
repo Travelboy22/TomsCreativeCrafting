@@ -1,0 +1,27 @@
+{
+  "name": "Feeding Machines",
+  "icon": "minecraft:furnace",
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 6,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:furnace",
+      "text": "A packager above a furnace, pointing up, unpacks into the top slot. Keep fuel in the furnace. A hopper underneath takes the results out."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:mechanical_crafter",
+      "text": "Mechanical Crafters need rotation and must form a 3x3 grid joined with a wrench (Create's Ponder for the crafter shows where to click). A packager against any crafter fills the grid."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:basin",
+      "text": "A packager against a basin fills it. A mixer or press two blocks above does the work. The basin pours results into a chute, belt or depot one block down and to the side."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Last step: the results must reach any Inventory Interface on your storage, by hopper, chute, belt or directly. Only then does the order count them as delivered."
+    }
+  ]
+}

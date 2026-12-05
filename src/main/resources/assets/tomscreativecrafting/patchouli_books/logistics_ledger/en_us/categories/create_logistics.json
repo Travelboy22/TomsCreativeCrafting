@@ -1,0 +1,6 @@
+{
+  "name": "Create Logistics Basics",
+  "description": "New to Create's logistics? Packagers, Stock Links, packages and addresses, routing, factory gauges and machines.",
+  "icon": "create:stock_link",
+  "sortnum": 2
+}

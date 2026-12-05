@@ -1,0 +1,21 @@
+{
+  "name": "Stock Links and Networks",
+  "icon": "create:stock_link",
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:stock_link",
+      "text": "A Stock Link placed on a packager puts that packager's inventory on a $(4)logistics network$(). Everything else on the network can now see that stock and ask the packager to send items."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A network is only a shared id, with no cable and no range limit. Placing a Stock Link by itself starts a new network.$(br2)$(4)To join an existing network$(), hold the new block and right-click a Stock Link that is already on it, then place the block. Do this for Factory Gauges and for more Stock Links."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For this mod, put the Stock Link on the packager that sits against your Inventory Interface. Your whole storage is then stock for that network."
+    }
+  ]
+}

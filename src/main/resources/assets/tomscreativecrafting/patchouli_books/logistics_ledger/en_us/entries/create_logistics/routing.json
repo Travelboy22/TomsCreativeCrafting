@@ -1,0 +1,22 @@
+{
+  "name": "Routing Packages",
+  "icon": "create:package_filter",
+  "category": "tomscreativecrafting:create_logistics",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:package_filter",
+      "text": "A Package Filter is a filter with an address written in it. Right-click it to type the address. It only matches packages with that address."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:smart_chute",
+      "text": "Put the filter in a Smart Chute under a hopper and the chute pulls only matching packages out of the hopper and drops them down. Other packages stay in the hopper and move on."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Package filters also work in brass funnels beside a belt, which pull matching packages off the belt.$(br2)Frogports and postboxes route by address by themselves; hold W over them to learn how.$(br2)Give every station its own address, and end a package line in a barrel to catch strays."
+    }
+  ]
+}
