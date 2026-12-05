@@ -1,0 +1,88 @@
+{
+  "name": "Building a Machine Station",
+  "icon": "create:packager",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A $(4)station$() is a machine your orders can reach. It needs:$(li)a $(4)Packager$() on the machine that fills it,$(li)a $(4)sign$() on that packager with the machine's address,$(li)a way for the results to get back into storage.$(br2)The next pages build one for each kind of machine."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:packager",
+      "text": "A packager works on the block behind it. Place it by clicking the machine: it faces away from the machine. It fills the machine with anything that is sent to it.",
+      "title": "The packager"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:oak_sign",
+      "text": "Put a sign on any free side of the packager and write the address on it, for example $(4)furnace$(). Give every machine its own address. The gauge recipe uses the same word.",
+      "title": "The address"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_furnace.png"
+      ],
+      "title": "Furnace station",
+      "border": true,
+      "text": "The packager on top points up and fills the furnace. The sign says furnace."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Furnace:$()$(li)place the furnace and give it fuel,$(li)click its top with a packager,$(li)put a sign on the packager with the address,$(li)under the furnace put a $(4)chute$() and under that an $(4)Inventory Cable Connector$() joined to your cable. The chute pulls the results out and drops them into storage."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_crafters_front.png"
+      ],
+      "title": "3x3 crafters, front",
+      "border": true,
+      "text": "Nine Mechanical Crafters joined with a wrench, turned by a motor."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_crafters_back.png"
+      ],
+      "title": "3x3 crafters, back",
+      "border": true,
+      "text": "The packager with its sign sits behind the grid; any crafter will do."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Mechanical Crafters:$()$(li)build a 3x3 wall of crafters facing you, with rotation,$(li)join them into one grid with a wrench (the Ponder scene shows where to click),$(li)place a packager against the back of any crafter and sign it,$(li)point the last crafter's arrow into an Inventory Cable Connector: finished items go straight into storage."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "For crafters the gauge recipe needs $(4)auto-arrangement$(): open the recipe panel and choose the layout. Each ingredient is then placed in its own crafter.$(br2)Larger grids work too: see the Pattern Handbook of Tom's Applicable Energies for 9x9 patterns."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_mixer.png"
+      ],
+      "title": "Basin and mixer",
+      "border": true,
+      "text": "The packager behind fills the basin; the basin pours into the chute beside it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Basin and mixer:$()$(li)place a basin, a mixer two blocks above it, and give the mixer rotation,$(li)place a packager against the basin and sign it,$(li)put a $(4)chute one block down and beside the basin$(), with air above it,$(li)under the chute put an Inventory Cable Connector joined to your cable."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The basin pours its results into that chute and the chute drops them into storage.$(br2)Do $(4)not$() put a hopper under a basin: it pulls the ingredients back out before the mixer can use them."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)How the items get there:$() when a gauge with the address $(4)furnace$() needs ingredients, your storage hands them straight to the packager whose sign says $(4)furnace$(). No sender packager, chute or belt is needed. The packager must be within 64 blocks of the Connector Link."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)How the results come back:$() any Inventory Cable Connector of your storage takes them in: a chute above it, a crafter pointing into it, a belt ending at it. The terminal sees them at once, and the order counts them."
+    }
+  ]
+}

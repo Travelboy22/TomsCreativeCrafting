@@ -1,0 +1,25 @@
+{
+  "name": "With Pattern Providers",
+  "icon": "toms_storage:ts.inventory_cable_connector",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Tom's Applicable Energies$() adds the Pattern Provider: a Tom's block that holds recipes and fills the machine it faces straight through your cables, without addresses.$(br2)With both mods installed, the terminal lists what gauges $(4)and$() providers can make, in one order screen and one orders list."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/together.png"
+      ],
+      "title": "Both in one storage",
+      "border": true,
+      "text": "Left: a gauge's furnace with a signed packager. Right: Pattern Providers on a furnace and a crafting table."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Orders can chain across both: a provider can craft buckets from iron ingots that a gauge's furnace smelts, and a gauge can smooth stone that a provider's furnace made. Each step waits for the one before, whoever makes it."
+    }
+  ]
+}

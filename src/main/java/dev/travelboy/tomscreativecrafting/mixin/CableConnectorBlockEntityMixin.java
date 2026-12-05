@@ -9,13 +9,15 @@ import com.tom.storagemod.tile.AbstractInventoryCableConnectorBlockEntity;
 
 import dev.travelboy.tomscreativecrafting.toms.InterfaceRegistry;
 
-/** Loaded Inventory Cable Connectors register so terminals can find packagers on them. */
+/** Loaded Inventory Cable Connectors register so terminals can find packagers on them, and check their Stock Links. */
 @Mixin(value = AbstractInventoryCableConnectorBlockEntity.class, remap = false)
 public abstract class CableConnectorBlockEntityMixin {
 	@Inject(method = "updateServer", at = @At("HEAD"))
 	private void tcc$register(CallbackInfo ci) {
 		AbstractInventoryCableConnectorBlockEntity self = (AbstractInventoryCableConnectorBlockEntity) (Object) this;
-		if (self.getLevel() != null && self.getLevel().getGameTime() % 20 == 0)
+		if (self.getLevel() != null && self.getLevel().getGameTime() % 20 == 0) {
 			InterfaceRegistry.add(self);
+			dev.travelboy.tomscreativecrafting.logistics.InterfaceLinks.refresh(self);
+		}
 	}
 }

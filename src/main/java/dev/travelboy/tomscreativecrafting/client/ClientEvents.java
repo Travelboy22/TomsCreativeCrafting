@@ -27,6 +27,8 @@ public final class ClientEvents {
 	/** An "Orders" button left of Tom's own button column; shown when the terminal reaches a Create network. */
 	@SubscribeEvent
 	public static void onScreenInit(ScreenEvent.Init.Post event) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return;
 		if (!(event.getScreen() instanceof AbstractStorageTerminalScreen<?> screen))
 			return;
 		ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("create", "factory_gauge")));
@@ -48,6 +50,8 @@ public final class ClientEvents {
 
 	@SubscribeEvent
 	public static void onScreenRender(ScreenEvent.Render.Pre event) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return;
 		Button b = ordersButton.get();
 		if (b != null && event.getScreen() instanceof AbstractStorageTerminalScreen<?>)
 			b.visible = !ClientState.craftables().isEmpty();
@@ -55,6 +59,8 @@ public final class ClientEvents {
 
 	@SubscribeEvent
 	public static void onTooltip(ItemTooltipEvent event) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return;
 		Screen screen = Minecraft.getInstance().screen;
 		if (!(screen instanceof TerminalScreenAccess access))
 			return;

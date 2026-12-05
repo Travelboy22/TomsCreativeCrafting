@@ -8,7 +8,10 @@
     "CableConnectorAccessor",
     "CableConnectorBlockEntityMixin",
     "FactoryPanelBehaviourMixin",
+    "LogisticsManagerMixin",
     "PackagerBlockEntityMixin",
+    "PackagerLinkBlockEntityMixin",
+    "PackagerSendMixin",
     "RequestPromiseQueueMixin",
     "StorageTerminalMenuAccessor",
     "StorageTerminalMenuMixin"

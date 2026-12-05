@@ -22,9 +22,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Finds the Create logistics networks a Tom's terminal reaches: a Create Packager placed against a Tom's
- * Inventory Cable Connector of the terminal's storage network (the cable connector exposes the whole network),
- * with a Stock Link on the packager.
+ * Finds the Create logistics networks a Tom's terminal reaches: a Stock Link placed straight on a Tom's Inventory
+ * Cable Connector of the terminal's storage network (the cable connector exposes the whole network), or a Create
+ * Packager against such a cable connector with a Stock Link on the packager.
  */
 public final class TerminalLinks {
 	private TerminalLinks() {}
@@ -67,6 +67,14 @@ public final class TerminalLinks {
 
 	/** Networks of the stock links on packagers that point into the block at {@code inventoryPos}. */
 	public static void networksAt(Level level, BlockPos inventoryPos, Set<UUID> out) {
+		for (Direction d : Direction.values()) {
+			// a Stock Link straight on the interface (an Interface Link)
+			BlockPos lp0 = inventoryPos.relative(d);
+			if (level.isLoaded(lp0) && level.getBlockEntity(lp0) instanceof PackagerLinkBlockEntity link && link.behaviour != null
+				&& link.behaviour.freqId != null && dev.travelboy.tomscreativecrafting.logistics.InterfaceLinks.attached(link) != null
+				&& inventoryPos.equals(dev.travelboy.tomscreativecrafting.logistics.InterfaceLinks.attached(link).getBlockPos()))
+				out.add(link.behaviour.freqId);
+		}
 		for (Direction d : Direction.values()) {
 			BlockPos pp = inventoryPos.relative(d);
 			if (!level.isLoaded(pp) || !(level.getBlockEntity(pp) instanceof PackagerBlockEntity packager))

@@ -1,0 +1,51 @@
+{
+  "name": "The Frogport Way",
+  "icon": "create:package_frogport",
+  "category": "tomscreativecrafting:basics",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Signs send items straight to a machine. If you would rather see packages travel, use Create's $(4)Frogports$() and a $(4)chain conveyor$(). When no sign has an order's address, the storage packs the order and sends it the normal Create way."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_frogport.png"
+      ],
+      "title": "Frogports on a chain",
+      "border": true,
+      "text": "Left: the sender. Back: the chain conveyor. Right: a blast furnace with its own Frogport."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:packager",
+      "text": "On an Inventory Cable Connector of your storage, place a $(4)Packager facing up$() (click the top of the cable connector). This packager packs the orders that no sign takes.",
+      "title": "The sender, step 1"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:package_frogport",
+      "text": "Place a Frogport on that packager. Packages the packager makes go into the Frogport, which throws them onto the chain. Give it a name of its own, for example $(4)storage$(), so packages for the machines do not stop there.",
+      "title": "The sender, step 2"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:chain_conveyor",
+      "text": "Place two or more $(4)Chain Conveyors$(), give them rotation, and join them by right-clicking one with chains, then the other. Packages ride the chain from wheel to wheel.",
+      "title": "The chain"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Hooking a Frogport on:$() hold the Frogport, right-click the chain conveyor near where it should catch packages, then place the Frogport within reach of that spot. Its tongue grabs packages off the chain."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)The machine:$()$(li)place a packager on the machine as for a station, but $(4)without a sign$(),$(li)put a Frogport on that packager,$(li)open the Frogport and type the machine's address, for example $(4)blast$(), the same word as in the gauge."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "When an order for $(4)blast$() runs, the sender packs the ingredients, its Frogport puts the package on the chain, and the Frogport named $(4)blast$() catches it and drops it into the packager below, which fills the machine.$(br2)Results come back through a chute into an Inventory Cable Connector, as for any station."
+    }
+  ]
+}

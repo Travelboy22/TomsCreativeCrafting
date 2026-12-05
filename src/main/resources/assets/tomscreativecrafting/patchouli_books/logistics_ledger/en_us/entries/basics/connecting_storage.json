@@ -1,23 +1,51 @@
 {
   "name": "Connecting Storage",
-  "icon": "toms_storage:ts.inventory_cable_connector",
+  "icon": "create:stock_link",
   "category": "tomscreativecrafting:basics",
   "sortnum": 1,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "item": "toms_storage:ts.inventory_cable_connector",
-      "text": "Place an Inventory Cable Connector on your storage cables, facing away from where the packager will go, for example into the air. A cable connector shows the whole network to the blocks around it."
+      "type": "patchouli:text",
+      "text": "Your storage joins a Create logistics network through one block pair: an $(4)Inventory Cable Connector$() with a $(4)Stock Link$() on it. We call this an $(4)Connector Link$(). Follow the steps on the next pages."
     },
     {
       "type": "patchouli:spotlight",
-      "item": "create:packager",
-      "text": "Put a Packager against the cable connector, but not on the side it faces. It now packs items straight out of your storage and unpacks anything sent to it back in."
+      "item": "toms_storage:ts.inventory_cable_connector",
+      "text": "Place an Inventory Cable Connector on an Inventory Cable coming from your Inventory Connector. Point its front at $(4)open air or a plain block$(), not at a chest or machine: facing nothing, it shows the whole storage to the blocks around it.",
+      "title": "Step 1"
     },
     {
       "type": "patchouli:spotlight",
       "item": "create:stock_link",
-      "text": "Finally, tune a Stock Link to your factory's logistics network and place it on the packager. From now on your storage counts as stock for that network."
+      "text": "Pick up a Stock Link. If you already have a logistics network, hold the Stock Link and right-click a Stock Link or gauge of that network first: this tunes it to the same network. A fresh Stock Link starts a new network.",
+      "title": "Step 2"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:stock_link",
+      "text": "Click any side of the Inventory Cable Connector with the Stock Link to place it on that side. The top is easiest to reach. From now on, every item in your storage counts as stock for that network.",
+      "title": "Step 3"
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_link.png"
+      ],
+      "title": "A Connector Link",
+      "border": true,
+      "text": "The Stock Link sits right on the Inventory Cable Connector, which sits on the cable."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Check it:$() open a Storage Terminal. Items your gauges can make now appear, dimmed and marked $(4)Craft$(). The orders button appears to the left of the terminal.$(br2)Nothing appears? See $(l:basics/reading_the_factory)Reading the Factory$(/l)."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)Redstone$(): a powered Stock Link switches off, as it does on a packager.$(br2)$(4)Several links:$() you can put Stock Links on several cable connectors of the same storage. Your items are still counted once."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(4)The older way$() still works: a Packager against the cable connector, with the Stock Link on the packager.$(br2)With $(4)Create: Factory Logistics$() installed, use that older way. Factory Logistics sends packages its own way, and the Connector Link does not take part in it."
     }
   ]
 }

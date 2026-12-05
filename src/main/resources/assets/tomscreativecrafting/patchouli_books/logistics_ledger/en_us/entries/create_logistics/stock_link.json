@@ -15,7 +15,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "For this mod, put the Stock Link on the packager that sits against your Inventory Cable Connector. Your whole storage is then stock for that network."
+      "text": "For this mod, put the Stock Link straight on an $(4)Inventory Cable Connector$() of your storage. Your whole storage is then stock for that network, and the next entry shows how its items reach your machines.$(br2)Redstone power switches a Stock Link off, as on a packager."
     }
   ]
 }

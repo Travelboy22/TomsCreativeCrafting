@@ -5,17 +5,29 @@
   "sortnum": 2,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "item": "create:factory_gauge",
-      "text": "Set up your gauges as you normally would: the item the gauge makes, its ingredient connections, how many items one batch makes, and the address the ingredients are sent to."
+      "type": "patchouli:text",
+      "text": "Every item you want to order needs a $(4)Factory Gauge panel with a recipe$(): the item it makes, the panels of its ingredients pointing into it, how many one batch makes, and the $(4)address$() of the machine that makes it."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "tomscreativecrafting:textures/gui/book/tcc_gauges.png"
+      ],
+      "title": "Gauges in a row",
+      "border": true,
+      "text": "Each small panel watches one item. The line shows an ingredient feeding a recipe."
     },
     {
       "type": "patchouli:text",
-      "text": "Every gauge on the linked network that has a complete recipe can take orders. A gauge without ingredients or without an address is only a stock display and cannot be ordered from.$(br2)Make sure the finished items travel back to the packager on your storage, so they are unpacked where the terminal can see them."
+      "text": "Setting one up:$(li)tune the gauge to your network (hold it and right-click your Stock Link), then place it,$(li)right-click a panel with the item to make,$(li)make a panel for each ingredient the same way,$(li)open the recipe panel and connect each ingredient panel, with the amount one batch needs."
     },
     {
       "type": "patchouli:text",
-      "text": "Gauges keep their usual job. A gauge set to keep 64 in stock still does that. Orders are extra work on top, and they never lower what the gauge keeps in stock on its own."
+      "text": "In the same screen set the $(4)address$() (the name of the machine's sign or Frogport) and how many items one batch makes.$(br2)Every gauge on the linked network with a complete recipe can take orders. A gauge without ingredients or without an address is only a stock display."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Gauges keep their usual job. A gauge set to keep 64 in stock still does that. Orders are extra work on top, and they never lower what the gauge keeps in stock on its own.$(br2)More details: $(l:create_logistics/gauge_recipes)Factory Gauges: Recipes$(/l)."
     }
   ]
 }

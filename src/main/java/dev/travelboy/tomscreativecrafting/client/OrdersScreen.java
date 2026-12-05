@@ -17,7 +17,7 @@ import dev.travelboy.tomscreativecrafting.net.Network;
 
 /** Lists the orders of the terminal's Create networks, with progress, status and a cancel button. */
 public class OrdersScreen extends Screen implements IDataReceiver {
-	private static final int W = 276, ROW = 30, ROWS = 6;
+	private static final int W = 230, ROW = 26, ROWS = 6;
 	private static final int H = 34 + ROW * ROWS + 30;
 	private final Screen parent;
 	private int left, top, scroll, refresh;
@@ -51,7 +51,7 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 				continue;
 			int y = top + 30 + i * ROW;
 			addRenderableWidget(Button.builder(Component.literal("×"), b -> Network.sendToServer(new Payloads.CancelOrder(o.id())))
-				.bounds(left + W - 24, y + 5, 16, 16)
+				.bounds(left + W - 25, y + 4, 16, 16)
 				.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("tomscreativecrafting.orders.cancel")))
 				.build());
 		}
@@ -82,10 +82,10 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 	public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
 		drawPanel(g);
 		super.render(g, mouseX, mouseY, partial);
-		g.drawString(font, title, left + 10, top + 10, 0xFFFFFFFF, false);
+		g.drawString(font, title, left + 8, top + 8, TomsGui.TEXT, false);
 		List<Payloads.OrderView> orders = ClientState.orders;
 		if (orders.isEmpty()) {
-			g.drawWordWrap(font, Component.translatable("tomscreativecrafting.orders.none"), left + 10, top + 34, W - 20, 0xFFA0A0A0);
+			g.drawWordWrap(font, Component.translatable("tomscreativecrafting.orders.none"), left + 10, top + 34, W - 20, 0xFF707070);
 			return;
 		}
 		for (int i = 0; i < ROWS; i++) {
@@ -94,35 +94,43 @@ public class OrdersScreen extends Screen implements IDataReceiver {
 				break;
 			Payloads.OrderView o = orders.get(idx);
 			int y = top + 30 + i * ROW;
-			g.fill(left + 6, y, left + W - 6, y + ROW - 2, 0x40FFFFFF);
-			g.renderItem(o.item(), left + 10, y + 5);
-			Component name = Component.literal(o.amount() + " × ").append(o.item().getHoverName());
-			g.drawString(font, trim(name, W - 110), left + 30, y + 3, 0xFFFFFFFF, false);
-			int color = o.state() == 1 ? 0xFF7CFC7C : o.state() == 2 ? 0xFFA0A0A0 : 0xFFE0C060;
-			g.drawString(font, trim(o.status(), W - 62), left + 30, y + 15, color, false);
+			TomsGui.slot(g, left + 9, y + 4);
+			g.renderItem(o.item(), left + 9, y + 4);
+			Component name = Component.literal(o.amount() + " x ").append(o.item().getHoverName());
+			g.drawString(font, trim(name, W - 100), left + 30, y + 2, TomsGui.TEXT, false);
+			int color = o.state() == 1 ? TomsGui.TEXT_GREEN : o.state() == 2 ? 0xFF707070 : TomsGui.TEXT_GOLD;
+			g.drawString(font, trim(o.status(), W - 62), left + 30, y + 13, color, false);
 			String progress = o.delivered() + "/" + o.amount();
-			g.drawString(font, progress, left + W - 30 - font.width(progress), y + 3, 0xFFB0E0FF, false);
-			int barX = left + W - 80, barW = 48;
-			g.fill(barX, y + 12, barX + barW, y + 14, 0xFF303030);
-			g.fill(barX, y + 12, barX + Math.round(barW * Math.min(1f, o.delivered() / (float) Math.max(1, o.amount()))), y + 14, 0xFF4FC3F7);
-			if (mouseX >= left + 30 && mouseX < left + W - 30 && mouseY >= y && mouseY < y + ROW - 2)
-				g.renderComponentTooltip(font, List.of(
-					o.item().getHoverName(),
-					Component.translatable("tomscreativecrafting.orders.owner", o.owner()).withStyle(ChatFormatting.GRAY),
-					Component.translatable("tomscreativecrafting.orders.batches", o.batchesSent(), o.batchesTotal()).withStyle(ChatFormatting.GRAY),
-					o.status()), mouseX, mouseY);
+			g.drawString(font, progress, left + W - 30 - font.width(progress), y + 2, TomsGui.TEXT, false);
+			float done = o.delivered() / (float) Math.max(1, o.amount());
+			TomsGui.bar(g, left + W - 82, y + 5, 26, done, o.state() == 1 ? 0xFF5FB33A : 0xFFC08A2A);
+			if (i < ROWS - 1)
+				g.fill(left + 7, y + ROW - 2, left + W - 7, y + ROW - 1, 0xFFA0A0A0);
+			if (mouseX >= left + 30 && mouseX < left + W - 30 && mouseY >= y && mouseY < y + ROW - 2) {
+				// the whole status, wrapped, for when the line above is cut short
+				List<FormattedCharSequence> tip = new java.util.ArrayList<>();
+				tip.add(o.item().getHoverName().getVisualOrderText());
+				tip.add(Component.translatable("tomscreativecrafting.orders.owner", o.owner()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+				tip.add(Component.translatable("tomscreativecrafting.orders.batches", o.batchesSent(), o.batchesTotal()).withStyle(ChatFormatting.GRAY)
+					.getVisualOrderText());
+				tip.addAll(font.split(o.status().copy().withStyle(st -> st.withColor(color)), 200));
+				g.renderTooltip(font, tip, mouseX, mouseY);
+			}
 		}
 	}
 
+	/** The text, cut short with "..." when it does not fit (hover the row to read all of it). */
 	private FormattedCharSequence trim(Component c, int width) {
-		List<FormattedCharSequence> lines = font.split(c, width);
-		return lines.isEmpty() ? FormattedCharSequence.EMPTY : lines.get(0);
+		if (font.width(c) <= width)
+			return c.getVisualOrderText();
+		net.minecraft.network.chat.FormattedText cut = font.substrByWidth(c, width - font.width("..."));
+		return net.minecraft.locale.Language.getInstance().getVisualOrder(
+			net.minecraft.network.chat.FormattedText.composite(cut, net.minecraft.network.chat.FormattedText.of("...", c.getStyle())));
 	}
 
 	private void drawPanel(GuiGraphics g) {
 		renderBackground(g);
-		g.fill(left - 1, top - 1, left + W + 1, top + H + 1, 0xFF4FC3F7);
-		g.fill(left, top, left + W, top + H, 0xF0181C20);
+		TomsGui.panel(g, left, top, W, H);
 	}
 
 	@Override

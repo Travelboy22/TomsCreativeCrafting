@@ -44,3 +44,11 @@ description='''Order items from a Tom's Simple Storage terminal and let Create's
     versionRange="[1.7.0,)"
     ordering="AFTER"
     side="BOTH"
+
+# Tom's Applicable Energies (optional): when present it runs the orders and our gauges join it
+[[dependencies.tomscreativecrafting]]
+modId="tomsapplicableenergies"
+mandatory=false
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"

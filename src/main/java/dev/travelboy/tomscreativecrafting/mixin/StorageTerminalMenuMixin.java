@@ -29,6 +29,8 @@ public abstract class StorageTerminalMenuMixin {
 
 	@Inject(method = "broadcastChanges", at = @At("TAIL"), remap = true)
 	private void tcc$syncCraftables(CallbackInfo ci) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return;
 		StorageTerminalMenuAccessor acc = (StorageTerminalMenuAccessor) this;
 		StorageTerminalBlockEntity te = acc.tcc$getTerminal();
 		if (te == null || !(acc.tcc$getPlayerInventory().player instanceof ServerPlayer player))

@@ -1,22 +1,28 @@
 {
-  "name": "Routing Packages",
-  "icon": "create:package_filter",
+  "name": "Getting Items to Machines",
+  "icon": "create:packager",
   "category": "tomscreativecrafting:create_logistics",
   "sortnum": 3,
   "pages": [
     {
-      "type": "patchouli:spotlight",
-      "item": "create:package_filter",
-      "text": "A Package Filter is a filter with an address written in it. Right-click it to type the address. It only matches packages with that address."
+      "type": "patchouli:text",
+      "text": "A gauge recipe sends its ingredients to an $(4)address$(), like $(4)furnace$(). In Create a packager gets its address from a $(4)sign$() on it, and a Frogport from the name you type into it. Give every machine its own address.$(br2)With a Connector Link there are two ways for the items to get there."
     },
     {
       "type": "patchouli:spotlight",
-      "item": "create:smart_chute",
-      "text": "Put the filter in a Smart Chute under a hopper and the chute pulls only matching packages out of the hopper and drops them down. Other packages stay in the hopper and move on."
+      "item": "create:packager",
+      "title": "Way one: signs",
+      "text": "Put a Packager on the machine with a sign naming its address. Orders for that address go $(4)straight from your storage into that packager$(), which fills the machine. No sender packager, chute, belt or hopper is needed. The packager must be within 64 blocks of the Connector Link."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "create:package_frogport",
+      "title": "Way two: Frogports",
+      "text": "When no sign has the address, a Packager on one of your storage's Inventory Cable Connectors packs the order the normal Create way. Put a Frogport on that packager: it throws the package onto a $(4)chain conveyor$(), and the Frogport with that address catches it."
     },
     {
       "type": "patchouli:text",
-      "text": "Package filters also work in brass funnels beside a belt, which pull matching packages off the belt.$(br2)Frogports and postboxes route by address by themselves; hold W over them to learn how.$(br2)Give every station its own address, and end a package line in a barrel to catch strays."
+      "text": "Put the receiving Frogport on a packager that sits on the machine: the package goes into the packager and is unpacked into the machine.$(br2)Packages can also ride belts and chutes with $(4)Package Filters$() in Smart Chutes or brass funnels, as in plain Create."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "tomscreativecrafting.badge.craft": "Craft",
-  "tomscreativecrafting.tooltip.order": "Craftable by a factory gauge: click to order (Ctrl-click when in stock)",
+  "tomscreativecrafting.tooltip.order": "Craftable by a factory gauge: click to order (middle-click to order more when in stock)",
   "tomscreativecrafting.order.title": "Order",
   "tomscreativecrafting.order.heading": "Order %s",
   "tomscreativecrafting.order.amount": "Amount",

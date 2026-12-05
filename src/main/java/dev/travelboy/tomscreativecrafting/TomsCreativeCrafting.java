@@ -22,13 +22,17 @@ public class TomsCreativeCrafting {
 		dev.travelboy.tomscreativecrafting.book.LedgerBook.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
 		MinecraftForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverTick);
 		MinecraftForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverStopped);
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			dev.travelboy.tomscreativecrafting.compat.TaeBridge.register();
 	}
 
 	private static void serverTick(TickEvent.ServerTickEvent event) {
 		if (event.phase != TickEvent.Phase.END)
 			return;
 		GaugeRegistry.tick(event.getServer().getTickCount());
-		OrderManager.get(event.getServer()).tick(event.getServer());
+		// with Tom's Applicable Energies installed, that mod runs the orders (our gauges are added to it)
+		if (!dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			OrderManager.get(event.getServer()).tick(event.getServer());
 	}
 
 	private static void serverStopped(ServerStoppedEvent event) {

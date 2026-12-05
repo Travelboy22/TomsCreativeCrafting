@@ -184,6 +184,11 @@ public class OrderManager extends SavedData {
 
 	/** Called (via mixin) when items enter a Create network's storage while promises are open. */
 	public static void onItemEntered(RequestPromiseQueue queue, ItemStack stack, int amount) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE) {
+			if (!FactoryLogisticsCompat.active())
+				dev.travelboy.tomscreativecrafting.compat.TaeBridge.itemEntered(queue, stack, amount);
+			return;
+		}
 		// With Create: Factory Logistics, arrivals come from onPackagerArrivals instead (see FactoryLogisticsCompat)
 		if (FactoryLogisticsCompat.active())
 			return;
@@ -195,6 +200,8 @@ public class OrderManager extends SavedData {
 	 * packagers do not report arrivals the way Create's do.
 	 */
 	public static List<ItemStack> awaited(UUID network) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return dev.travelboy.tomscreativecrafting.compat.TaeBridge.awaited(network);
 		OrderManager m = current;
 		if (m == null)
 			return List.of();
@@ -212,6 +219,10 @@ public class OrderManager extends SavedData {
 
 	/** A packager on this network found more of an awaited item in its inventory than at its last scan. */
 	public static void onPackagerArrivals(UUID network, ItemStack stack, int amount) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE) {
+			dev.travelboy.tomscreativecrafting.compat.TaeBridge.packagerArrivals(network, stack, amount);
+			return;
+		}
 		count(amount, s -> s.network.equals(network) && ItemStack.isSameItemSameTags(s.output, stack));
 	}
 
