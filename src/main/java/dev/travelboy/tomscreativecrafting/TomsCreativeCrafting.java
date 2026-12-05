@@ -16,6 +16,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
+/**
+ * Mod entry point: registers the configs, packets, the guide book recipe and the server tick that runs orders.
+ * With Tom's Applicable Energies installed it hands ordering to that mod and joins its gauges to it (see TaeBridge).
+ */
 @Mod(TomsCreativeCrafting.MOD_ID)
 public class TomsCreativeCrafting {
 	public static final String MOD_ID = "tomscreativecrafting";
