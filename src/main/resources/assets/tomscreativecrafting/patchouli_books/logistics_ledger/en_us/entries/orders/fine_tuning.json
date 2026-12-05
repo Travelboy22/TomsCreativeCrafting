@@ -10,7 +10,11 @@
     },
     {
       "type": "patchouli:text",
-      "text": "A slow machine fills up if too many batches arrive at once. Lower the batches in flight if packages pile up in front of it, or raise them for a fast factory."
+      "text": "A slow machine fills up if too many batches arrive at once. Lower the batches in flight if items pile up in front of it, or raise them for a fast factory.$(br2)The $(4)links$() section turns Stock Links on storage blocks on or off, and sets how far a signed packager may be for direct delivery."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Which blocks a Stock Link turns into a storage link is a block tag, $(4)tomscreativecrafting:link_hosts$(). By default it holds the Inventory Interface; a modpack can add other storage blocks.$(br2)In $(4)tomscreativecrafting-client.toml$() each player can hide the craftable items or the Orders button in terminals."
     }
   ],
   "advancement": "tomscreativecrafting:sub_components"
