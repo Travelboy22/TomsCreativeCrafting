@@ -29,6 +29,7 @@ import com.simibubi.create.content.logistics.packagerLink.RequestPromiseQueue;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
 import com.tom.storagemod.tile.AbstractInventoryCableConnectorBlockEntity;
 
+import dev.travelboy.tomscreativecrafting.Config;
 import dev.travelboy.tomscreativecrafting.TomsCreativeCrafting;
 
 import net.createmod.catnip.data.Pair;
@@ -62,25 +63,33 @@ import net.minecraftforge.items.ItemStackHandler;
 public final class InterfaceLinks {
 	private InterfaceLinks() {}
 
-	/** How far (blocks) a request can reach a packager with a matching sign. */
-	public static final int RANGE = 64;
+	/** Blocks a Stock Link can turn into a storage link (any block with an item handler). Data: {@code tags/blocks/link_hosts.json}. */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> LINK_HOSTS = net.minecraft.tags.TagKey.create(
+		net.minecraft.core.registries.Registries.BLOCK, new net.minecraft.resources.ResourceLocation(TomsCreativeCrafting.MOD_ID, "link_hosts"));
 
-	/** The Inventory Cable Connector this Stock Link is placed on, or null (also when the link is switched off by redstone). */
+	/**
+	 * The storage block this Stock Link is placed on (a block in {@link #LINK_HOSTS} with an item handler, by default
+	 * Tom's Inventory Cable Connector), or null: also when the link is switched off by redstone or Interface Links are off.
+	 */
 	@Nullable
-	public static AbstractInventoryCableConnectorBlockEntity attached(PackagerLinkBlockEntity link) {
+	public static BlockEntity attached(PackagerLinkBlockEntity link) {
 		Level level = link.getLevel();
-		if (level == null || link.behaviour == null || link.behaviour.redstonePower == 15)
+		if (level == null || link.behaviour == null || link.behaviour.redstonePower == 15 || !Config.LINKS_ENABLED.get())
 			return null;
 		BlockState state = link.getBlockState();
 		if (!AllBlocks.STOCK_LINK.has(state))
 			return null;
 		BlockPos on = link.getBlockPos().relative(PackagerLinkBlock.getConnectedDirection(state).getOpposite());
-		return level.isLoaded(on) && level.getBlockEntity(on) instanceof AbstractInventoryCableConnectorBlockEntity iface ? iface : null;
+		if (!level.isLoaded(on) || !level.getBlockState(on).is(LINK_HOSTS))
+			return null;
+		BlockEntity host = level.getBlockEntity(on);
+		return host != null && storage(host) != null ? host : null;
 	}
 
+	/** The host's whole storage as one item handler. */
 	@Nullable
-	static IItemHandler storage(AbstractInventoryCableConnectorBlockEntity iface) {
-		return iface.getCapability(ForgeCapabilities.ITEM_HANDLER, null).orElse(null);
+	static IItemHandler storage(BlockEntity host) {
+		return host.getCapability(ForgeCapabilities.ITEM_HANDLER, null).orElse(null);
 	}
 
 	/** Tells two links on the same storage apart from different storages, so Create counts each storage once. */
@@ -91,9 +100,10 @@ public final class InterfaceLinks {
 		}
 	}
 
-	public static InventoryIdentifier identifier(AbstractInventoryCableConnectorBlockEntity iface) {
-		Object storage = ((dev.travelboy.tomscreativecrafting.mixin.CableConnectorAccessor) iface).tcc$getMaster();
-		return new StorageId(storage != null ? storage : iface);
+	/** Tom's cable connectors of one storage share an identity (their connector); any other host is its own storage. */
+	public static InventoryIdentifier identifier(BlockEntity host) {
+		Object storage = host instanceof AbstractInventoryCableConnectorBlockEntity cc ? ((dev.travelboy.tomscreativecrafting.mixin.CableConnectorAccessor) cc).tcc$getMaster() : null;
+		return new StorageId(storage != null ? storage : host);
 	}
 
 	// ------------------------------------------------------------------------------------------- stock
@@ -102,7 +112,7 @@ public final class InterfaceLinks {
 	private static final Map<PackagerLinkBlockEntity, InventorySummary> LAST = new WeakHashMap<>();
 
 	/** The storage's items as network stock (empty when the requester is this very storage). */
-	public static InventorySummary summary(PackagerLinkBlockEntity link, AbstractInventoryCableConnectorBlockEntity iface, @Nullable IdentifiedInventory ignored) {
+	public static InventorySummary summary(PackagerLinkBlockEntity link, BlockEntity iface, @Nullable IdentifiedInventory ignored) {
 		IItemHandler h = storage(iface);
 		if (h == null)
 			return InventorySummary.EMPTY;
@@ -132,7 +142,7 @@ public final class InterfaceLinks {
 	}
 
 	/** Called by an interface now and then, so arrivals are noticed even when nobody asks for the stock. */
-	public static void refresh(AbstractInventoryCableConnectorBlockEntity iface) {
+	public static void refresh(BlockEntity iface) {
 		Level level = iface.getLevel();
 		for (Direction d : Direction.values()) {
 			BlockPos pos = iface.getBlockPos().relative(d);
@@ -154,7 +164,7 @@ public final class InterfaceLinks {
 
 	/** Like a packager link: which packager takes this request, and the request itself. Null if none can. */
 	@Nullable
-	public static Pair<PackagerBlockEntity, PackagingRequest> processRequest(PackagerLinkBlockEntity link, AbstractInventoryCableConnectorBlockEntity iface,
+	public static Pair<PackagerBlockEntity, PackagingRequest> processRequest(PackagerLinkBlockEntity link, BlockEntity iface,
 		ItemStack stack, int amount, String address, int linkIndex, MutableBoolean finalLink, int orderId,
 		@Nullable PackageOrderWithCrafts context, @Nullable IdentifiedInventory ignored) {
 		int have = summary(link, iface, ignored).getCountOf(stack);
@@ -178,11 +188,11 @@ public final class InterfaceLinks {
 	 * under a Frogport). The one on this interface first, then the nearest on any other interface of the storage.
 	 */
 	@Nullable
-	static PackagerBlockEntity sender(AbstractInventoryCableConnectorBlockEntity iface) {
+	static PackagerBlockEntity sender(BlockEntity iface) {
 		PackagerBlockEntity own = senderOn(iface);
-		if (own != null)
+		if (own != null || !(iface instanceof AbstractInventoryCableConnectorBlockEntity tom))
 			return own;
-		Object storage = ((dev.travelboy.tomscreativecrafting.mixin.CableConnectorAccessor) iface).tcc$getMaster();
+		Object storage = ((dev.travelboy.tomscreativecrafting.mixin.CableConnectorAccessor) tom).tcc$getMaster();
 		if (storage == null)
 			return null;
 		PackagerBlockEntity best = null;
@@ -201,7 +211,7 @@ public final class InterfaceLinks {
 	}
 
 	@Nullable
-	private static PackagerBlockEntity senderOn(AbstractInventoryCableConnectorBlockEntity iface) {
+	private static PackagerBlockEntity senderOn(BlockEntity iface) {
 		Level level = iface.getLevel();
 		for (Direction d : Direction.values()) {
 			BlockPos pos = iface.getBlockPos().relative(d);
@@ -223,18 +233,17 @@ public final class InterfaceLinks {
 	/** The nearest packager whose sign matches the address and that feeds a machine (not a Tom's storage). */
 	@Nullable
 	static PackagerBlockEntity receiver(Level level, BlockPos from, String address) {
-		if (address == null || address.isBlank())
+		if (address == null || address.isBlank() || !Config.DIRECT_DELIVERY.get())
 			return null;
 		PackagerBlockEntity best = null;
-		double bestDist = (double) RANGE * RANGE;
+		double bestDist = (double) Config.DIRECT_RANGE.get() * Config.DIRECT_RANGE.get();
 		for (PackagerBlockEntity p : new ArrayList<>(SIGNED)) {
 			if (p.isRemoved() || p.getLevel() != level || p instanceof RepackagerBlockEntity || p.signBasedAddress == null
 				|| p.signBasedAddress.isBlank() || !PackageItem.matchAddress(address, p.signBasedAddress))
 				continue;
 			if (p.targetInventory == null)
 				continue;
-			BlockEntity target = level.getBlockEntity(p.targetInventory.getTarget().getConnectedPos());
-			if (target instanceof AbstractInventoryCableConnectorBlockEntity)
+			if (level.getBlockState(p.targetInventory.getTarget().getConnectedPos()).is(LINK_HOSTS))
 				continue; // a packager on a storage sends, it does not receive
 			double dist = p.getBlockPos().distSqr(from);
 			if (dist <= bestDist) {
@@ -300,8 +309,6 @@ public final class InterfaceLinks {
 	private record Delivery(Level level, BlockPos iface, BlockPos packager, ItemStack box, List<ItemStack> items, long made) {}
 
 	private static final List<Delivery> PENDING = new ArrayList<>();
-	/** Give up after this many ticks; nothing is lost, the items were never taken out. */
-	private static final int GIVE_UP = 20 * 60 * 5;
 
 	@SubscribeEvent
 	public static void tick(TickEvent.ServerTickEvent event) {
@@ -318,7 +325,7 @@ public final class InterfaceLinks {
 	private static void deliverAll() {
 		for (Iterator<Delivery> it = PENDING.iterator(); it.hasNext();) {
 			Delivery d = it.next();
-			if (deliver(d) || d.level.getGameTime() - d.made > GIVE_UP)
+			if (deliver(d) || d.level.getGameTime() - d.made > Config.DELIVERY_TIMEOUT.get())
 				it.remove();
 		}
 	}
@@ -327,8 +334,8 @@ public final class InterfaceLinks {
 	private static boolean deliver(Delivery d) {
 		if (!d.level.isLoaded(d.packager) || !d.level.isLoaded(d.iface))
 			return false;
-		if (!(d.level.getBlockEntity(d.packager) instanceof PackagerBlockEntity p)
-			|| !(d.level.getBlockEntity(d.iface) instanceof AbstractInventoryCableConnectorBlockEntity iface))
+		BlockEntity iface = d.level.getBlockEntity(d.iface);
+		if (!(d.level.getBlockEntity(d.packager) instanceof PackagerBlockEntity p) || iface == null)
 			return true; // gone: drop the delivery, the items are still in storage
 		IItemHandler storage = storage(iface);
 		if (storage == null || !p.unwrapBox(d.box.copy(), true))

@@ -9,7 +9,7 @@ import com.simibubi.create.api.packager.InventoryIdentifier;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
-import com.tom.storagemod.tile.AbstractInventoryCableConnectorBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 import dev.travelboy.tomscreativecrafting.logistics.InterfaceLinks;
 
@@ -19,7 +19,7 @@ public abstract class LogisticsManagerMixin {
 	@Inject(method = "getInventoryIdentifierFromLink", at = @At("HEAD"), cancellable = true)
 	private static void tcc$storageIdentifier(LogisticallyLinkedBehaviour link, CallbackInfoReturnable<InventoryIdentifier> cir) {
 		if (link.blockEntity instanceof PackagerLinkBlockEntity plbe) {
-			AbstractInventoryCableConnectorBlockEntity iface = InterfaceLinks.attached(plbe);
+			BlockEntity iface = InterfaceLinks.attached(plbe);
 			if (iface != null)
 				cir.setReturnValue(InterfaceLinks.identifier(iface));
 		}

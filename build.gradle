@@ -62,6 +62,16 @@ dependencies {
     compileOnly files("libs/tomsapplicableenergies-api-1.0.0.jar")
     // Patchouli: required at runtime for the Logistics Ledger (a data-only book; no code uses its API)
     modRuntimeOnly "maven.modrinth:patchouli:${patchouli_version}"
+    // KubeJS (optional): order events and a recipe schema for the Ledger recipe. Never required at runtime.
+    // -Pkubejs=true puts KubeJS and its libraries in the dev game and test server.
+    modCompileOnly "maven.modrinth:kubejs:${kubejs_version}"
+    modCompileOnly "maven.modrinth:rhino:${rhino_version}"
+    modCompileOnly "maven.modrinth:architectury-api:${architectury_version}"
+    if (project.hasProperty('kubejs') && project.kubejs == 'true') {
+        modRuntimeOnly "maven.modrinth:kubejs:${kubejs_version}"
+        modRuntimeOnly "maven.modrinth:rhino:${rhino_version}"
+        modRuntimeOnly "maven.modrinth:architectury-api:${architectury_version}"
+    }
     // Create: Factory Logistics overwrites the packager send path; test against it with -Pcfl=true
     if (project.hasProperty('cfl') && project.cfl == 'true')
         modRuntimeOnly "maven.modrinth:create_factory_logistics:${cfl_version}"

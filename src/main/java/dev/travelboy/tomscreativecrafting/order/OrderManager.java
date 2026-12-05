@@ -64,6 +64,9 @@ public class OrderManager extends SavedData {
 		long running = orders.stream().filter(o -> o.state == CraftOrder.State.RUNNING && o.top().network.equals(net)).count();
 		if (running >= Config.MAX_ORDERS_PER_NETWORK.get())
 			return new PlaceResult.Failed(Component.translatable("tomscreativecrafting.order.too_many"));
+		Component refused = dev.travelboy.tomscreativecrafting.compat.kubejs.KubeCompat.orderPlaced(owner, ownerName, item, amount);
+		if (refused != null)
+			return new PlaceResult.Failed(refused);
 		CraftOrder order = new CraftOrder(nextId++, owner, ownerName, item, amount, Set.copyOf(networks), plan.steps());
 		order.lastProgress = now;
 		order.status = Component.translatable("tomscreativecrafting.status.starting");
@@ -79,6 +82,7 @@ public class OrderManager extends SavedData {
 				o.finishedAt = now;
 				o.status = Component.translatable("tomscreativecrafting.status.cancelled");
 				setDirty();
+				dev.travelboy.tomscreativecrafting.compat.kubejs.KubeCompat.orderCancelled(o);
 				return true;
 			}
 		}
@@ -124,6 +128,7 @@ public class OrderManager extends SavedData {
 			o.finishedAt = now;
 			o.status = Component.translatable("tomscreativecrafting.status.done");
 			setDirty();
+			dev.travelboy.tomscreativecrafting.compat.kubejs.KubeCompat.orderFinished(o);
 			net.minecraft.server.level.ServerPlayer owner = server.getPlayerList().getPlayer(o.owner);
 			dev.travelboy.tomscreativecrafting.book.LogisticsTrigger.fire(owner, "order_done");
 			if (o.steps.size() > 1)

@@ -18,6 +18,7 @@ public class TomsCreativeCrafting {
 
 	public TomsCreativeCrafting() {
 		ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+		ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
 		Network.register();
 		dev.travelboy.tomscreativecrafting.book.LedgerBook.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
 		MinecraftForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverTick);

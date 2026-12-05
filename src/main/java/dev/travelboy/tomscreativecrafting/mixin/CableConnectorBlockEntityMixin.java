@@ -15,9 +15,12 @@ public abstract class CableConnectorBlockEntityMixin {
 	@Inject(method = "updateServer", at = @At("HEAD"))
 	private void tcc$register(CallbackInfo ci) {
 		AbstractInventoryCableConnectorBlockEntity self = (AbstractInventoryCableConnectorBlockEntity) (Object) this;
-		if (self.getLevel() != null && self.getLevel().getGameTime() % 20 == 0) {
+		if (self.getLevel() == null)
+			return;
+		long time = self.getLevel().getGameTime();
+		if (time % 20 == 0)
 			InterfaceRegistry.add(self);
+		if (time % dev.travelboy.tomscreativecrafting.Config.ARRIVAL_CHECK_INTERVAL.get() == 0)
 			dev.travelboy.tomscreativecrafting.logistics.InterfaceLinks.refresh(self);
-		}
 	}
 }
