@@ -47,3 +47,11 @@ type="required"
 versionRange="[2.4.0,)"
 ordering="AFTER"
 side="BOTH"
+
+# Tom's Applicable Energies (optional): when present it runs the orders and our gauges join it
+[[dependencies.tomscreativecrafting]]
+modId="tomsapplicableenergies"
+type="optional"
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"

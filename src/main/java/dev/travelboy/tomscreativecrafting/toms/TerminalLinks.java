@@ -18,8 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * Finds the networks a Tom's terminal reaches: its own storage if Pattern Providers are cabled to it, and the Create
- * logistics networks: a Create Packager placed against a
+ * Finds the Create logistics networks a Tom's terminal reaches: a Create Packager placed against a
  * Tom's Inventory Interface on the terminal's storage network, with a Stock Link on the packager.
  */
 public final class TerminalLinks {
@@ -56,12 +55,6 @@ public final class TerminalLinks {
 		Set<IInventoryConnector> connectors = connectorsFor(level, terminalPos);
 		if (connectors.isEmpty())
 			return out;
-		// Tom's storages with Pattern Providers on them count as networks of their own
-		for (IInventoryConnector c : connectors) {
-			UUID id = StorageNetworks.idOf(c);
-			if (dev.travelboy.tomscreativecrafting.provider.ProviderRegistry.hasProviders(id))
-				out.add(id);
-		}
 		for (InventoryInterfaceBlockEntity iface : InterfaceRegistry.loaded(level)) {
 			IInventoryConnector ref = iface.getConnectorRef();
 			if (ref == null || !connectors.contains(ref))

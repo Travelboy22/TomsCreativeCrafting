@@ -2,6 +2,7 @@ package dev.travelboy.tomscreativecrafting.gametest;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -10,16 +11,23 @@ import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlock;
 import com.simibubi.create.content.kinetics.crafter.MechanicalCrafterBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.CogWheelBlock;
+import com.simibubi.create.content.logistics.box.PackageItem;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlock.PanelSlot;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBlockEntity;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnection;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelPosition;
+import com.simibubi.create.content.logistics.packager.PackagerBlock;
+import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlock;
+import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.tom.storagemod.Content;
 import com.tom.storagemod.block.AbstractStorageTerminalBlock;
 
 import dev.travelboy.tomscreativecrafting.TomsCreativeCrafting;
-import dev.travelboy.tomscreativecrafting.provider.Pattern;
-import dev.travelboy.tomscreativecrafting.provider.PatternProviderBlock;
-import dev.travelboy.tomscreativecrafting.provider.PatternProviderBlockEntity;
-import dev.travelboy.tomscreativecrafting.provider.ProviderContent;
 
 import net.createmod.catnip.math.Pointing;
 import net.minecraft.ChatFormatting;
@@ -28,6 +36,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
@@ -39,23 +48,29 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * Dev-only {@code /tccshowcase}: clears the area around the world origin and builds a labelled factory. Tom's
- * storage with its terminals, one Inventory Cable running past four stations, and at each station a Pattern Provider
- * on the cable facing its machine: a furnace, a crafting table, a 3x3 grid of mechanical crafters and a basin with a
- * mixer. Patterns chain across stations (raw iron to ingot to nuggets to andesite alloy). Run it again to rebuild
- * everything as new.
+ * Dev-only {@code /tccshowcase}: clears the area around the world origin and builds a labelled factory that shows
+ * every part of the mod. Tom's storage and its terminals; an Inventory Interface with the network's packager and
+ * Stock Link; a hopper line that carries packages past three stations, each picking its own packages out with a
+ * smart chute and a package filter (furnace, 3x3 mechanical crafters, basin and mixer); results come back to the
+ * storage through Inventory Interfaces on a cable in the floor. Factory gauges in front of each station hold the
+ * recipes, including chains across stations (raw iron to ingot to nuggets to andesite alloy). Floating text names
+ * every part and the Logistics Ledger sits on a lectern. Run it again to rebuild everything as new.
  */
 @EventBusSubscriber(modid = TomsCreativeCrafting.MOD_ID)
 public final class ShowcaseCommand {
@@ -79,81 +94,119 @@ public final class ShowcaseCommand {
 
 	public static void build(CommandSourceStack source) {
 		ServerLevel level = source.getServer().overworld();
+		UUID net = UUID.randomUUID();
 		clear(level, source);
 
-		// --- Tom's storage: barrels around an Inventory Connector, two terminals -----------------------------
+		// --- Tom's storage --------------------------------------------------------------------------------
 		set(level, p(2, 0, -1), Content.connector.get().defaultBlockState());
 		barrel(level, p(1, 0, -1), new ItemStack(Items.RAW_IRON, 32), new ItemStack(Items.COBBLESTONE, 32),
-			new ItemStack(Items.COAL, 16));
+			new ItemStack(Items.IRON_INGOT, 2));
 		barrel(level, p(2, 1, -1), new ItemStack(Items.SAND, 16), new ItemStack(Items.OAK_LOG, 16));
 		barrel(level, p(2, 0, -2), new ItemStack(Items.ANDESITE, 32));
 		set(level, p(2, 0, 0), Content.terminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
+		cable(level, p(3, 0, -1));
 		set(level, p(3, 0, 0), Content.craftingTerminal.get().defaultBlockState().setValue(AbstractStorageTerminalBlock.FACING, Direction.NORTH));
 
-		// --- One cable from the connector past every station ---------------------------------------------------
-		for (int x = 3; x <= 17; x++)
-			cable(level, p(x, 0, -1));
+		// --- The link: cable up to an Inventory Interface, packager and Stock Link -----------------------
+		cable(level, p(4, 0, -1));
+		for (int y = 1; y <= 5; y++)
+			cable(level, p(4, y, -1));
+		set(level, p(5, 5, -1), Content.invInterface.get().defaultBlockState());
+		set(level, p(6, 5, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.EAST));
+		set(level, p(6, 6, -1), AllBlocks.STOCK_LINK.getDefaultState().setValue(PackagerLinkBlock.FACE, AttachFace.FLOOR)
+			.setValue(PackagerLinkBlock.FACING, Direction.SOUTH));
+		((PackagerLinkBlockEntity) level.getBlockEntity(p(6, 6, -1))).behaviour.freqId = net;
 
-		// --- Station 1: furnace, provider on top facing down -------------------------------------------------
-		set(level, p(6, 0, -2), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
-		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(6, 0, -2))).setItem(1, new ItemStack(Items.COAL, 64));
-		cable(level, p(6, 1, -1));
-		PatternProviderBlockEntity furnace = provider(level, p(6, 1, -2), Direction.DOWN, true);
-		processing(furnace.patterns[0], List.of(stack(Items.RAW_IRON, 1)), List.of(stack(Items.IRON_INGOT, 1)));
-		processing(furnace.patterns[1], List.of(stack(Items.COBBLESTONE, 1)), List.of(stack(Items.STONE, 1)));
-		processing(furnace.patterns[2], List.of(stack(Items.STONE, 1)), List.of(stack(Items.SMOOTH_STONE, 1)));
-		processing(furnace.patterns[3], List.of(stack(Items.SAND, 1)), List.of(stack(Items.GLASS, 1)));
-		furnace.patternsChanged();
+		// --- Package line: hoppers east, the last one drops strays into a barrel ---------------------------
+		for (int x = 6; x <= 16; x++)
+			set(level, p(x, 4, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.EAST));
+		set(level, p(17, 4, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
+		set(level, p(17, 3, -1), Blocks.BARREL.defaultBlockState());
 
-		// --- Station 2: crafting table, provider on top facing down (crafts on the spot) ----------------------
-		set(level, p(9, 0, -2), Blocks.CRAFTING_TABLE.defaultBlockState());
-		cable(level, p(9, 1, -1));
-		PatternProviderBlockEntity table = provider(level, p(9, 1, -2), Direction.DOWN, false);
-		Item L = Items.OAK_LOG, W = Items.OAK_PLANKS, S = Items.STICK, C = Items.COAL;
-		crafting(level, table.patterns[0], L, null, null, null, null, null, null, null, null);
-		crafting(level, table.patterns[1], W, null, null, W, null, null, null, null, null);
-		crafting(level, table.patterns[2], W, W, W, W, null, W, W, W, W);
-		crafting(level, table.patterns[3], C, null, null, S, null, null, null, null, null);
-		table.patternsChanged();
+		// --- Return line in the floor: cable from the connector under every station -----------------------
+		cable(level, p(2, -1, -1));
+		for (int x = 2; x <= 17; x++)
+			cable(level, p(x, -1, -2));
 
-		// --- Station 3: 3x3 mechanical crafters, provider at the grid's lower left facing it -----------------
+		// --- Furnace station (address "furnace") ---------------------------------------------------------
+		smartChute(level, p(8, 3, -1), "furnace");
+		set(level, p(8, 2, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.UP));
+		set(level, p(8, 1, -1), Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.SOUTH));
+		((AbstractFurnaceBlockEntity) level.getBlockEntity(p(8, 1, -1))).setItem(1, new ItemStack(Items.COAL, 64));
+		set(level, p(8, 0, -1), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
+		set(level, p(8, -1, -1), Content.invInterface.get().defaultBlockState());
+
+		// --- Crafting station (address "crafter"): 3x3 mechanical crafters -------------------------------
+		smartChute(level, p(12, 3, -1), "crafter");
+		set(level, p(12, 2, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.NORTH));
 		List<BlockPos> crafters = new ArrayList<>();
-		for (int y = 2; y >= 0; y--)
-			for (int x = 12; x <= 14; x++) {
-				BlockPos c = p(x, y, -3);
-				Direction to = x == 12 ? (y == 0 ? Direction.WEST : Direction.DOWN) : Direction.WEST;
-				set(level, c, crafter(to));
+		for (int y = 3; y >= 1; y--)
+			for (int x = 11; x <= 13; x++) {
+				BlockPos c = p(x, y, 0);
+				set(level, c, crafter(x == 11 ? Direction.DOWN : Direction.WEST));
 				crafters.add(c);
 			}
 		MechanicalCrafterBlockEntity controller = (MechanicalCrafterBlockEntity) level.getBlockEntity(crafters.get(0));
 		ConnectedInputHandler.initAndAddAll(level, controller, crafters.subList(1, crafters.size()));
 		controller.setChanged();
 		controller.connectivityChanged();
-		set(level, p(15, 1, -3), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Z));
-		motor(level, p(15, 1, -4), Direction.SOUTH, 64);
-		cable(level, p(11, 0, -2));
-		PatternProviderBlockEntity grid = provider(level, p(11, 0, -3), Direction.EAST, false);
-		Item I = Items.IRON_INGOT;
-		crafting(level, grid.patterns[0], I, null, I, null, I, null, null, null, null);
-		crafting(level, grid.patterns[1], I, null, null, null, null, null, null, null, null);
-		crafting(level, grid.patterns[2], null, I, null, I, null, null, null, null, null);
-		crafting(level, grid.patterns[3], I, I, I, I, I, I, null, null, null);
-		grid.patternsChanged();
+		set(level, p(14, 2, 0), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Z));
+		motor(level, p(14, 2, -1), Direction.SOUTH, 64);
+		set(level, p(11, 0, 0), Content.invInterface.get().defaultBlockState());
+		cable(level, p(11, -1, 0));
+		cable(level, p(11, -1, -1));
 
-		// --- Station 4: basin and mixer, provider beside the basin --------------------------------------------
-		set(level, p(18, 0, -2), AllBlocks.BASIN.getDefaultState());
-		set(level, p(18, 2, -2), AllBlocks.MECHANICAL_MIXER.getDefaultState());
-		set(level, p(19, 2, -2), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
-		motor(level, p(19, 3, -2), Direction.DOWN, 64);
-		PatternProviderBlockEntity mixer = provider(level, p(17, 0, -2), Direction.EAST, true);
-		processing(mixer.patterns[0], List.of(stack(Items.ANDESITE, 1), stack(Items.IRON_NUGGET, 1)),
-			List.of(stack(AllItems.ANDESITE_ALLOY.get(), 1)));
-		mixer.patternsChanged();
+		// --- Mixing station (address "mixer") ------------------------------------------------------------
+		smartChute(level, p(16, 3, -1), "mixer");
+		set(level, p(16, 2, -1), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(16, 1, -1), AllBlocks.PACKAGER.getDefaultState().setValue(PackagerBlock.FACING, Direction.NORTH));
+		set(level, p(16, 1, 0), AllBlocks.BASIN.getDefaultState());
+		set(level, p(16, 3, 0), AllBlocks.MECHANICAL_MIXER.getDefaultState());
+		// the mixer is a cog with no shaft: drive it from a cogwheel beside it
+		set(level, p(17, 3, 0), AllBlocks.COGWHEEL.getDefaultState().setValue(CogWheelBlock.AXIS, Direction.Axis.Y));
+		motor(level, p(17, 4, 0), Direction.DOWN, 64);
+		// the basin pours results into a chute one block down and to the side (a hopper under it would pull the
+		// ingredients back out before they are mixed); the chute drops them into an interface in the floor
+		set(level, p(16, 0, 0), AllBlocks.ANDESITE_CASING.getDefaultState());
+		set(level, p(17, 0, 0), AllBlocks.CHUTE.getDefaultState());
+		set(level, p(17, -1, 0), Content.invInterface.get().defaultBlockState());
+		cable(level, p(17, -1, -1));
+
+		// --- Factory gauges: the recipes, in front of their stations --------------------------------------
+		FactoryPanelBehaviour rawIron = panel(level, p(8, 0, 2), PanelSlot.BOTTOM_LEFT, Items.RAW_IRON, net);
+		FactoryPanelBehaviour ingot = panel(level, p(8, 0, 2), PanelSlot.TOP_LEFT, Items.IRON_INGOT, net);
+		FactoryPanelBehaviour cobble = panel(level, p(8, 0, 2), PanelSlot.BOTTOM_RIGHT, Items.COBBLESTONE, net);
+		FactoryPanelBehaviour stone = panel(level, p(8, 0, 2), PanelSlot.TOP_RIGHT, Items.STONE, net);
+		recipe(ingot, "furnace", 1, null, rawIron, 1);
+		recipe(stone, "furnace", 1, null, cobble, 1);
+		FactoryPanelBehaviour sand = panel(level, p(9, 0, 2), PanelSlot.BOTTOM_LEFT, Items.SAND, net);
+		FactoryPanelBehaviour glass = panel(level, p(9, 0, 2), PanelSlot.TOP_LEFT, Items.GLASS, net);
+		FactoryPanelBehaviour smooth = panel(level, p(9, 0, 2), PanelSlot.TOP_RIGHT, Items.SMOOTH_STONE, net);
+		recipe(glass, "furnace", 1, null, sand, 1);
+		recipe(smooth, "furnace", 1, null, stone, 1);
+
+		ItemStack i = new ItemStack(Items.IRON_INGOT), e = ItemStack.EMPTY;
+		FactoryPanelBehaviour bucket = panel(level, p(12, 0, 2), PanelSlot.TOP_LEFT, Items.BUCKET, net);
+		FactoryPanelBehaviour nugget = panel(level, p(12, 0, 2), PanelSlot.TOP_RIGHT, Items.IRON_NUGGET, net);
+		FactoryPanelBehaviour log = panel(level, p(12, 0, 2), PanelSlot.BOTTOM_LEFT, Items.OAK_LOG, net);
+		FactoryPanelBehaviour planks = panel(level, p(12, 0, 2), PanelSlot.BOTTOM_RIGHT, Items.OAK_PLANKS, net);
+		recipe(bucket, "crafter", 1, List.of(i, e, i, e, i, e, e, e, e), ingot, 3);
+		recipe(nugget, "crafter", 9, List.of(i, e, e, e, e, e, e, e, e), ingot, 1);
+		ItemStack l = new ItemStack(Items.OAK_LOG), w = new ItemStack(Items.OAK_PLANKS);
+		recipe(planks, "crafter", 4, List.of(l, e, e, e, e, e, e, e, e), log, 1);
+		FactoryPanelBehaviour chest = panel(level, p(13, 0, 2), PanelSlot.TOP_LEFT, Items.CHEST, net);
+		FactoryPanelBehaviour table = panel(level, p(13, 0, 2), PanelSlot.TOP_RIGHT, Items.CRAFTING_TABLE, net);
+		recipe(chest, "crafter", 1, List.of(w, w, w, w, e, w, w, w, w), planks, 8);
+		recipe(table, "crafter", 1, List.of(w, w, e, w, w, e, e, e, e), planks, 4);
+
+		FactoryPanelBehaviour andesite = panel(level, p(16, 0, 2), PanelSlot.BOTTOM_LEFT, Items.ANDESITE, net);
+		FactoryPanelBehaviour alloy = panel(level, p(16, 0, 2), PanelSlot.TOP_LEFT, AllItems.ANDESITE_ALLOY.get(), net);
+		recipe(alloy, "mixer", 1, null, andesite, 1, nugget, 1);
 
 		labels(level, source);
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
 		for (String c : new String[] { "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "time set noon",
-			"weather clear", String.format("setworldspawn %d %d %d", ORIGIN.getX() + 9, ORIGIN.getY(), ORIGIN.getZ() + 8) })
+			"weather clear", String.format("setworldspawn %d %d %d", ORIGIN.getX() + 3, ORIGIN.getY(), ORIGIN.getZ() + 12) })
 			run(quiet, c);
 		ServerPlayer player = source.getPlayer();
 		if (player != null)
@@ -161,7 +214,7 @@ public final class ShowcaseCommand {
 	}
 
 	// =====================================================================================================
-	// Labels
+	// Labels: floating text over each part, signs at the gauges, the guide on a lectern
 	// =====================================================================================================
 
 	private static void labels(ServerLevel level, CommandSourceStack source) {
@@ -170,45 +223,67 @@ public final class ShowcaseCommand {
 		text(quiet, 2.0, 2.4, 0.9, "1. Tom's Storage",
 			"The barrels hold your items. The Inventory",
 			"Connector joins every inventory touching it",
-			"into one storage. Open the Storage Terminal:",
-			"dimmed items marked Craft can be ordered.");
-		text(quiet, 4.5, 0.8, 0.2, "2. The Cable",
-			"Inventory Cable carries the storage",
-			"to every Pattern Provider along it.");
-		text(quiet, 6.5, 2.6, -1.5, "Furnace",
-			"Pattern Provider on top, facing down.",
-			"Processing patterns: raw iron > ingot,",
-			"cobble > stone > smooth stone, sand > glass.",
-			"Pull is on: it takes results back out.");
-		text(quiet, 9.5, 2.6, -1.5, "Crafting Table",
-			"A provider facing a Crafting Table",
-			"crafts its patterns on the spot:",
-			"planks, sticks, chest, torches.");
-		text(quiet, 13.5, 3.6, -2.5, "Mechanical Crafters",
-			"The provider on the left fills the 3x3",
-			"grid, one ingredient per crafter. The last",
-			"crafter points back into the provider,",
-			"which puts the result into storage.",
-			"Patterns: bucket, nuggets, shears, iron bars.");
-		text(quiet, 17.5, 3.8, -1.5, "Mixer",
-			"The provider fills the basin with",
-			"andesite and an iron nugget. The mixer",
-			"makes andesite alloy, and Pull takes it",
-			"out of the basin into storage.");
-		text(quiet, 10.0, 1.4, 1.5, "3. Pattern Providers",
-			"Each provider sits on the cable and faces one",
-			"machine. Right-click one to see its patterns:",
-			"what goes in and what comes out. The terminal",
-			"lists everything the providers can make.");
-		text(quiet, 6.0, 2.6, 4.5, "Tom's Creative Crafting Showcase",
-			"Read the Logistics Ledger on the lectern first.",
-			"Then open the Storage Terminal and click a",
-			"dimmed item marked Craft. Try Andesite Alloy:",
-			"furnace, then crafters, then the mixer.",
+			"into one storage. The Storage Terminal and",
+			"Crafting Terminal show all of it. Open the",
+			"Storage Terminal to order crafts.");
+		text(quiet, 5.5, 7.9, -0.5, "2. The Link to Create",
+			"Cable carries the storage up to an Inventory",
+			"Interface, a door into the whole storage.",
+			"The Packager on it packs items into packages.",
+			"The Stock Link on the packager puts it on a",
+			"Create logistics network for the gauges.");
+		text(quiet, 12.0, 7.3, -1.0, "3. The Package Line",
+			"Every package carries an address: furnace,",
+			"crafter or mixer. Packages drop out of the",
+			"packager into these hoppers and travel east.",
+			"Each Smart Chute holds a Package Filter with",
+			"one address and pulls only those packages",
+			"down into its station. Strays end in the barrel.");
+		text(quiet, 8.5, 5.4, -0.2, "Furnace  [furnace]",
+			"Smart chute, then a Packager",
+			"pointing up unpacks into the",
+			"furnace. The hopper under it",
+			"sends results into storage.");
+		text(quiet, 12.5, 4.8, 0.7, "Crafters  [crafter]",
+			"A 3x3 grid joined by wrench.",
+			"The Packager behind puts each",
+			"ingredient in its recipe slot.",
+			"The result goes down into the",
+			"Inventory Interface below.");
+		text(quiet, 16.5, 5.6, 0.7, "Mixer  [mixer]",
+			"The Packager fills the Basin.",
+			"The Mixer turns andesite and",
+			"an iron nugget into alloy.",
+			"The basin pours it into the",
+			"chute beside it, down into storage.");
+		text(quiet, 10.75, 1.6, 3.6, "4. Factory Gauges: the recipes",
+			"Each panel watches one item and shows how",
+			"many the network has. Arrows into a panel",
+			"make it a recipe: each arrow is an",
+			"ingredient, its address names the station.",
+			"Arrows can come from other recipes, so one",
+			"order can run several stations in a row.");
+		text(quiet, 6.0, 0.8, -3.0, "5. Return Line",
+			"The cable in the floor joins every",
+			"station's Inventory Interface back to the",
+			"connector, so results land in storage.");
+		text(quiet, -1.5, 3.4, 5.0, "Tom's Creative Crafting Showcase",
+			"Open the Logistics Ledger on the lectern",
+			"(a copy is in your inventory): it explains",
+			"every block from the start.",
+			"Then open the Storage Terminal, click a",
+			"dimmed item marked Craft and press Order.",
 			"Type /tccshowcase to rebuild this area.");
 
-		set(level, p(5, 0, 5), Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
-		LecternBlock.tryPlaceBook(null, level, p(5, 0, 5), level.getBlockState(p(5, 0, 5)), ledger());
+		sign(level, p(8, 0, 3), "Furnace", "raw iron > ingot", "cobble > stone", "(right panels)");
+		sign(level, p(9, 0, 3), "Furnace", "sand > glass", "stone > smooth", "stone");
+		sign(level, p(12, 0, 3), "Crafters", "ingot x3 > bucket", "ingot > 9 nuggets", "log > 4 planks");
+		sign(level, p(13, 0, 3), "Crafters", "8 planks > chest", "4 planks >", "crafting table");
+		sign(level, p(16, 0, 3), "Mixer", "andesite +", "iron nugget >", "andesite alloy");
+		sign(level, p(17, 0, -2), "Stray packages", "end up in the", "barrel above.", "Check addresses!");
+
+		set(level, p(-2, 0, 5), Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.SOUTH));
+		LecternBlock.tryPlaceBook(null, level, p(-2, 0, 5), level.getBlockState(p(-2, 0, 5)), ledger());
 	}
 
 	private static void text(CommandSourceStack quiet, double x, double y, double z, String title, String... lines) {
@@ -220,7 +295,18 @@ public final class ShowcaseCommand {
 		run(quiet, String.format(java.util.Locale.ROOT,
 			"summon text_display %.2f %.2f %.2f {Tags:[\"%s\"],billboard:\"center\",line_width:400,see_through:0b,"
 				+ "background:1342177280,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
-				+ "translation:[0f,0f,0f],scale:[0.7f,0.7f,0.7f]},text:%s}", at.x, at.y, at.z, TAG, StringTag.quoteAndEscape(json)));
+				+ "translation:[0f,0f,0f],scale:[0.75f,0.75f,0.75f]},text:%s}", at.x, at.y, at.z, TAG, StringTag.quoteAndEscape(json)));
+	}
+
+	private static void sign(ServerLevel level, BlockPos pos, String... lines) {
+		set(level, pos, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 0));
+		if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
+			SignText text = new SignText().setHasGlowingText(true);
+			for (int n = 0; n < Math.min(4, lines.length); n++)
+				text = text.setMessage(n, Component.literal(lines[n]));
+			sign.setText(text, true);
+			sign.setWaxed(true);
+		}
 	}
 
 	/** The Logistics Ledger (Patchouli is only a runtime dependency, so it is looked up by id). */
@@ -237,17 +323,21 @@ public final class ShowcaseCommand {
 	private static void kit(CommandSourceStack source, ServerPlayer player) {
 		player.getInventory().clearContent();
 		player.getInventory().add(ledger());
-		give(player, ProviderContent.PROVIDER_ITEM.get(), 4);
-		give(player, Content.invCable.get().asItem(), 32);
-		give(player, Blocks.FURNACE, 2);
-		give(player, Blocks.CRAFTING_TABLE, 1);
-		give(player, AllBlocks.MECHANICAL_CRAFTER.asItem(), 9);
-		give(player, AllItems.WRENCH.get(), 1);
 		give(player, AllItems.GOGGLES.get(), 1);
-		player.teleportTo(source.getServer().overworld(), ORIGIN.getX() + 9.5, ORIGIN.getY(), ORIGIN.getZ() + 9.5, 180f, 10f);
+		give(player, AllItems.WRENCH.get(), 1);
+		give(player, AllBlocks.FACTORY_GAUGE.asItem(), 8);
+		give(player, AllBlocks.STOCK_LINK.asItem(), 2);
+		give(player, AllBlocks.PACKAGER.asItem(), 4);
+		give(player, AllItems.PACKAGE_FILTER.get(), 4);
+		give(player, AllBlocks.SMART_CHUTE.asItem(), 4);
+		give(player, Content.invInterface.get().asItem(), 4);
+		give(player, Content.invCable.get().asItem(), 32);
+		give(player, Items.HOPPER, 8);
+		player.teleportTo(source.getServer().overworld(), ORIGIN.getX() + 3.5, ORIGIN.getY(), ORIGIN.getZ() + 12.5,
+			180f, 15f);
 	}
 
-	private static void give(ServerPlayer player, ItemLike item, int count) {
+	private static void give(ServerPlayer player, Item item, int count) {
 		player.getInventory().add(new ItemStack(item, count));
 	}
 
@@ -255,57 +345,21 @@ public final class ShowcaseCommand {
 	// Building helpers
 	// =====================================================================================================
 
-	private static PatternProviderBlockEntity provider(ServerLevel level, BlockPos pos, Direction facing, boolean pull) {
-		set(level, pos, ProviderContent.PROVIDER.get().defaultBlockState().setValue(PatternProviderBlock.FACING, facing));
-		PatternProviderBlockEntity be = (PatternProviderBlockEntity) level.getBlockEntity(pos);
-		be.pullResults = pull;
-		return be;
-	}
-
-	private static ItemStack stack(ItemLike item, int count) {
-		return new ItemStack(item, count);
-	}
-
-	private static void processing(Pattern p, List<ItemStack> in, List<ItemStack> out) {
-		p.clear();
-		p.mode = Pattern.Mode.PROCESSING;
-		for (int i = 0; i < in.size(); i++) {
-			p.inputs[i] = in.get(i).copyWithCount(1);
-			p.inputAmounts[i] = in.get(i).getCount();
-		}
-		for (int i = 0; i < out.size(); i++) {
-			p.outputs[i] = out.get(i).copyWithCount(1);
-			p.outputAmounts[i] = out.get(i).getCount();
-		}
-	}
-
-	/** A crafting pattern from 9 cells, row by row (null for an empty cell). */
-	private static void crafting(ServerLevel level, Pattern p, Item... grid) {
-		p.clear();
-		p.mode = Pattern.Mode.CRAFTING;
-		for (int i = 0; i < 9; i++) {
-			p.inputs[i] = grid[i] == null ? ItemStack.EMPTY : new ItemStack(grid[i]);
-			p.inputAmounts[i] = grid[i] == null ? 0 : 1;
-		}
-		p.updateCraftingOutput(level);
-	}
-
 	private static void clear(ServerLevel level, CommandSourceStack source) {
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
 		run(quiet, "kill @e[type=text_display,tag=" + TAG + "]");
-		// orders from an earlier build would compete for the new build's results
-		dev.travelboy.tomscreativecrafting.order.OrderManager orders = dev.travelboy.tomscreativecrafting.order.OrderManager.get(source.getServer());
-		orders.all().clear();
-		orders.setDirty();
-		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -8), p(24, 9, 12)))
+		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=30,dy=12,dz=16]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
+			ORIGIN.getZ() - 6));
+		// remove block entities' contents first so nothing drops
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -6), p(22, 9, 9)))
 			if (level.getBlockEntity(pos) instanceof Container c)
 				c.clearContent();
-		for (BlockPos pos : BlockPos.betweenClosed(p(-6, 0, -8), p(24, 9, 12)))
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, 0, -6), p(22, 9, 9)))
 			level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16);
-		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -8), p(24, -1, 12)))
+		for (BlockPos pos : BlockPos.betweenClosed(p(-6, -1, -6), p(22, -1, 9)))
 			level.setBlock(pos, Blocks.POLISHED_ANDESITE.defaultBlockState(), 2 | 16);
-		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=31,dy=12,dz=21]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
-			ORIGIN.getZ() - 8));
+		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=30,dy=12,dz=16]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
+			ORIGIN.getZ() - 6));
 		run(quiet, "kill @e[type=create:package]");
 	}
 
@@ -329,6 +383,16 @@ public final class ShowcaseCommand {
 		c.setChanged();
 	}
 
+	private static void smartChute(ServerLevel level, BlockPos pos, String address) {
+		set(level, pos, AllBlocks.SMART_CHUTE.getDefaultState());
+		ItemStack filter = new ItemStack(AllItems.PACKAGE_FILTER.get());
+		PackageItem.addAddress(filter, address);
+		filter.set(DataComponents.CUSTOM_NAME, Component.literal("Address: " + address));
+		FilteringBehaviour f = BlockEntityBehaviour.get(level, pos, FilteringBehaviour.TYPE);
+		f.setFilter(filter);
+		level.getBlockEntity(pos).setChanged();
+	}
+
 	private static void motor(ServerLevel level, BlockPos pos, Direction facing, int rpm) {
 		set(level, pos, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(CreativeMotorBlock.FACING, facing));
 		ScrollValueBehaviour speed = BlockEntityBehaviour.get(level, pos, ScrollValueBehaviour.TYPE);
@@ -346,5 +410,34 @@ public final class ShowcaseCommand {
 				return s;
 		}
 		throw new IllegalStateException("no crafter pointing towards " + target);
+	}
+
+	private static FactoryPanelBehaviour panel(ServerLevel level, BlockPos pos, PanelSlot slot, Item filter, UUID net) {
+		if (!AllBlocks.FACTORY_GAUGE.has(level.getBlockState(pos)))
+			set(level, pos, AllBlocks.FACTORY_GAUGE.getDefaultState().setValue(FactoryPanelBlock.FACE, AttachFace.FLOOR)
+				.setValue(FactoryPanelBlock.FACING, Direction.NORTH));
+		FactoryPanelBlockEntity be = (FactoryPanelBlockEntity) level.getBlockEntity(pos);
+		be.addPanel(slot, net);
+		FactoryPanelBehaviour b = be.panels.get(slot);
+		b.setFilter(new ItemStack(filter));
+		return b;
+	}
+
+	/** Makes {@code target} a recipe: sources come in pairs of (panel, amount per batch). */
+	private static void recipe(FactoryPanelBehaviour target, String address, int output, List<ItemStack> arrangement,
+		Object... sources) {
+		for (int n = 0; n < sources.length; n += 2) {
+			FactoryPanelBehaviour source = (FactoryPanelBehaviour) sources[n];
+			int amount = (Integer) sources[n + 1];
+			FactoryPanelPosition from = source.getPanelPosition();
+			target.targetedBy.put(from, new FactoryPanelConnection(from, amount));
+			source.targeting.add(target.getPanelPosition());
+			source.blockEntity.notifyUpdate();
+		}
+		target.recipeAddress = address;
+		target.recipeOutput = output;
+		if (arrangement != null)
+			target.activeCraftingArrangement = new ArrayList<>(arrangement.stream().map(ItemStack::copy).toList());
+		target.blockEntity.notifyUpdate();
 	}
 }

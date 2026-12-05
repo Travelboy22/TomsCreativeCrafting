@@ -4,15 +4,17 @@ import java.util.UUID;
 
 import javax.annotation.Nullable;
 
+import dev.travelboy.tomscreativecrafting.logistics.GaugeKey;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** One recipe's share of an order: how many recipe batches it must run. */
+/** One gauge's share of an order: how many recipe batches it must run. */
 public class OrderStep {
-	public final StepKey source;
+	public final GaugeKey gauge;
 	public final UUID network;
 	public final ItemStack output;
 	public int perBatch;
@@ -23,8 +25,8 @@ public class OrderStep {
 	@Nullable
 	public transient Component waiting;
 
-	public OrderStep(StepKey source, UUID network, ItemStack output, int perBatch) {
-		this.source = source;
+	public OrderStep(GaugeKey gauge, UUID network, ItemStack output, int perBatch) {
+		this.gauge = gauge;
 		this.network = network;
 		this.output = output.copyWithCount(1);
 		this.perBatch = Math.max(1, perBatch);
@@ -49,7 +51,7 @@ public class OrderStep {
 
 	public CompoundTag save(HolderLookup.Provider reg) {
 		CompoundTag t = new CompoundTag();
-		StepKey.save(source, t);
+		t.put("Gauge", GaugeKey.CODEC.encodeStart(NbtOps.INSTANCE, gauge).getOrThrow());
 		t.putUUID("Network", network);
 		t.put("Output", output.save(reg));
 		t.putInt("PerBatch", perBatch);
@@ -61,7 +63,7 @@ public class OrderStep {
 
 	@Nullable
 	public static OrderStep load(CompoundTag t, HolderLookup.Provider reg) {
-		StepKey key = StepKey.load(t);
+		GaugeKey key = GaugeKey.CODEC.parse(NbtOps.INSTANCE, t.get("Gauge")).result().orElse(null);
 		ItemStack out = ItemStack.parseOptional(reg, t.getCompound("Output"));
 		if (key == null || out.isEmpty())
 			return null;

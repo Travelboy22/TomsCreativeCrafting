@@ -287,7 +287,7 @@ public class OrderGameTests {
 			h.assertTrue(back.item.is(Items.LIGHTNING_ROD), "item");
 			h.assertValueEqual(back.top().batchesSent, 3, "sent");
 			h.assertValueEqual(back.top().arrived, 2, "arrived");
-			h.assertValueEqual(back.top().source, o.top().source, "source");
+			h.assertValueEqual(back.top().gauge, o.top().gauge, "gauge");
 			h.assertTrue(back.networks.contains(rig.net), "networks");
 			rig.orders().cancel(o.id, Set.of(rig.net), h.getLevel().getGameTime());
 		});
@@ -308,83 +308,5 @@ public class OrderGameTests {
 		h.assertTrue(remaining.get(0).isEmpty(), "book must be used up");
 		h.assertTrue(AllBlocks.FACTORY_GAUGE.isIn(remaining.get(1)), "gauge must stay, got " + remaining.get(1));
 		h.succeed();
-	}
-
-	// ------------------------------------------------------------------------------------- Pattern Provider
-
-	/** Cable from the connector up and along to a provider; the provider faces {@code facing}. */
-	private static dev.travelboy.tomscreativecrafting.provider.PatternProviderBlockEntity provider(GameTestHelper h, BlockPos pos,
-		Direction facing) {
-		for (BlockPos c : new BlockPos[] { new BlockPos(2, 2, 2), new BlockPos(3, 2, 2), new BlockPos(4, 2, 2), new BlockPos(5, 2, 2),
-			new BlockPos(5, 2, 3) })
-			h.setBlock(c, Content.invCable.get());
-		h.setBlock(pos, dev.travelboy.tomscreativecrafting.provider.ProviderContent.PROVIDER.get().defaultBlockState()
-			.setValue(dev.travelboy.tomscreativecrafting.provider.PatternProviderBlock.FACING, facing));
-		return (dev.travelboy.tomscreativecrafting.provider.PatternProviderBlockEntity) h.getBlockEntity(pos);
-	}
-
-	/** A furnace pattern: 2 ingots ordered take exactly 2 raw iron out of storage and bring exactly 2 ingots back. */
-	@GameTest(template = T, timeoutTicks = 2400)
-	public static void providerFurnaceKeepsCounts(GameTestHelper h) {
-		Rig rig = Rig.build(h, false);
-		h.setBlock(new BlockPos(5, 1, 4), Blocks.FURNACE);
-		((net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity) h.getBlockEntity(new BlockPos(5, 1, 4)))
-			.setItem(1, new ItemStack(Items.COAL, 8));
-		var be = provider(h, new BlockPos(5, 2, 4), Direction.DOWN);
-		var p = be.patterns[0];
-		p.inputs[0] = new ItemStack(Items.RAW_IRON);
-		p.inputAmounts[0] = 1;
-		p.outputs[0] = new ItemStack(Items.IRON_INGOT);
-		p.outputAmounts[0] = 1;
-		be.patternsChanged();
-		rig.put(Items.RAW_IRON, 4);
-		CraftOrder[] order = new CraftOrder[1];
-		h.onEachTick(() -> {
-			if (order[0] == null && rig.seesCraftable(Items.IRON_INGOT))
-				order[0] = rig.order(Items.IRON_INGOT, 2);
-		});
-		h.succeedWhen(() -> {
-			h.assertTrue(order[0] != null, "ingot never listed as craftable");
-			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString() + " ingots="
-				+ rig.count(Items.IRON_INGOT) + " raw=" + rig.count(Items.RAW_IRON) + " sent=" + order[0].top().batchesSent + " arrived="
-				+ order[0].top().arrived);
-			h.assertValueEqual(rig.count(Items.IRON_INGOT), 2, "ingots");
-			h.assertValueEqual(rig.count(Items.RAW_IRON), 2, "raw iron left");
-		});
-	}
-
-	/** Crafting patterns on a crafting table, chained: a chest from logs, with nothing duplicated or lost. */
-	@GameTest(template = T, timeoutTicks = 1200)
-	public static void providerCraftingTableChain(GameTestHelper h) {
-		Rig rig = Rig.build(h, false);
-		h.setBlock(new BlockPos(5, 1, 4), Blocks.CRAFTING_TABLE);
-		var be = provider(h, new BlockPos(5, 2, 4), Direction.DOWN);
-		var planks = be.patterns[0];
-		planks.mode = dev.travelboy.tomscreativecrafting.provider.Pattern.Mode.CRAFTING;
-		planks.inputs[0] = new ItemStack(Items.OAK_LOG);
-		planks.inputAmounts[0] = 1;
-		var chest = be.patterns[1];
-		chest.mode = dev.travelboy.tomscreativecrafting.provider.Pattern.Mode.CRAFTING;
-		for (int i = 0; i < 9; i++) {
-			chest.inputs[i] = i == 4 ? ItemStack.EMPTY : new ItemStack(Items.OAK_PLANKS);
-			chest.inputAmounts[i] = i == 4 ? 0 : 1;
-		}
-		be.patternsChanged();
-		rig.put(Items.OAK_LOG, 3);
-		CraftOrder[] order = new CraftOrder[1];
-		h.onEachTick(() -> {
-			if (order[0] == null && rig.seesCraftable(Items.CHEST))
-				order[0] = rig.order(Items.CHEST, 1);
-		});
-		h.succeedWhen(() -> {
-			h.assertTrue(order[0] != null, "chest never listed as craftable");
-			h.assertTrue(order[0].state == CraftOrder.State.DONE, "order not done: " + order[0].status.getString() + " logs="
-				+ rig.count(Items.OAK_LOG) + " planks=" + rig.count(Items.OAK_PLANKS) + " steps=" + order[0].steps.stream()
-				.map(st -> st.output.getItem() + ":" + st.batchesSent + "/" + st.batchesTotal + ",arr=" + st.arrived).toList());
-			// the chest itself lands in storage: count it among the chest slots, not as the storage block
-			h.assertValueEqual(rig.count(Items.CHEST), 1, "chests");
-			h.assertValueEqual(rig.count(Items.OAK_LOG), 1, "logs left");
-			h.assertValueEqual(rig.count(Items.OAK_PLANKS), 0, "planks left");
-		});
 	}
 }

@@ -17,19 +17,17 @@ import com.simibubi.create.content.logistics.packager.InventorySummary;
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager;
 
 import dev.travelboy.tomscreativecrafting.Config;
+import dev.travelboy.tomscreativecrafting.logistics.CraftGauges;
+import dev.travelboy.tomscreativecrafting.logistics.CraftGauges.Ingredient;
+import dev.travelboy.tomscreativecrafting.logistics.GaugeKey;
 import dev.travelboy.tomscreativecrafting.logistics.GaugeRegistry;
-import dev.travelboy.tomscreativecrafting.logistics.GaugeSource;
 import dev.travelboy.tomscreativecrafting.logistics.ItemKey;
-import dev.travelboy.tomscreativecrafting.order.RecipeSource.Ingredient;
-import dev.travelboy.tomscreativecrafting.provider.ProviderRegistry;
-import dev.travelboy.tomscreativecrafting.toms.StorageNetworks;
 
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Works out which recipes (Pattern Provider patterns and factory gauges) must run how many batches to make an
- * amount of an item, using stock that is already there first and crafting missing ingredients through their own
- * recipes.
+ * Works out which gauges must run how many batches to make an amount of an item, using stock that is
+ * already on the networks first and crafting missing ingredients through their own gauges.
  */
 public final class Planner {
 	private Planner() {}
@@ -41,71 +39,54 @@ public final class Planner {
 		}
 	}
 
-	/** Every recipe on these networks: patterns first, then gauges. */
-	public static List<RecipeSource> sources(Collection<UUID> networks) {
-		List<RecipeSource> out = new ArrayList<>();
-		for (UUID net : networks)
-			if (StorageNetworks.isStorage(net))
-				out.addAll(ProviderRegistry.sources(net));
-		for (UUID net : networks)
-			if (!StorageNetworks.isStorage(net))
-				for (FactoryPanelBehaviour g : GaugeRegistry.craftGauges(net))
-					out.add(new GaugeSource(g));
-		return out;
-	}
-
-	/** Items any recipe on these networks can make, one entry per item. */
+	/** Items any gauge on these networks can craft, one entry per item. */
 	public static List<ItemStack> craftables(Collection<UUID> networks) {
 		Map<ItemStack, Boolean> seen = ItemKey.newMap();
-		for (RecipeSource s : sources(networks))
-			seen.putIfAbsent(s.output(), true);
+		for (UUID net : networks)
+			for (FactoryPanelBehaviour g : GaugeRegistry.craftGauges(net))
+				seen.putIfAbsent(g.getFilter().copyWithCount(1), true);
 		return new ArrayList<>(seen.keySet());
 	}
 
 	@Nullable
-	public static RecipeSource sourceFor(Collection<UUID> networks, ItemStack item) {
-		for (RecipeSource s : sources(networks))
-			if (ItemStack.isSameItemSameComponents(s.output(), item))
-				return s;
+	public static FactoryPanelBehaviour gaugeFor(Collection<UUID> networks, ItemStack item) {
+		for (UUID net : networks)
+			for (FactoryPanelBehaviour g : GaugeRegistry.craftGauges(net))
+				if (ItemStack.isSameItemSameComponents(g.getFilter(), item))
+					return g;
 		return null;
 	}
 
 	public static Plan plan(Collection<UUID> networks, ItemStack item, int amount) {
 		item = item.copyWithCount(1);
-		RecipeSource top = sourceFor(networks, item);
+		FactoryPanelBehaviour top = gaugeFor(networks, item);
 		if (top == null)
 			return new Plan(item, amount, List.of(), Map.of(), Map.of(), "not_craftable");
-		Context ctx = new Context(networks);
+		Context ctx = new Context();
 		ctx.expand(top, amount, 0);
 		return new Plan(item, amount, new ArrayList<>(ctx.steps.values()), ctx.uses, ctx.missing, null);
 	}
 
 	private static final class Context {
-		final Collection<UUID> networks;
 		final Map<UUID, InventorySummary> available = new HashMap<>();
-		final LinkedHashMap<StepKey, OrderStep> steps = new LinkedHashMap<>();
+		final LinkedHashMap<GaugeKey, OrderStep> steps = new LinkedHashMap<>();
 		final Map<ItemStack, Integer> uses = ItemKey.newMap();
 		final Map<ItemStack, Integer> missing = ItemKey.newMap();
-		final Set<StepKey> visiting = new HashSet<>();
-
-		Context(Collection<UUID> networks) {
-			this.networks = networks;
-		}
+		final Set<GaugeKey> visiting = new HashSet<>();
 
 		InventorySummary stock(UUID network) {
-			return available.computeIfAbsent(network, n -> StorageNetworks.isStorage(n) ? StorageNetworks.summary(n)
-				: LogisticsManager.getSummaryOfNetwork(n, true).copy());
+			return available.computeIfAbsent(network, n -> LogisticsManager.getSummaryOfNetwork(n, true).copy());
 		}
 
-		void expand(RecipeSource src, int amount, int depth) {
-			StepKey key = src.key();
-			ItemStack output = src.output();
-			List<Ingredient> ingredients = src.ingredients();
+		void expand(FactoryPanelBehaviour g, int amount, int depth) {
+			GaugeKey key = GaugeKey.of(g);
+			ItemStack output = g.getFilter().copyWithCount(1);
+			List<Ingredient> ingredients = CraftGauges.ingredients(g);
 			if (visiting.contains(key) || ingredients == null) {
 				missing.merge(output, amount, Integer::sum);
 				return;
 			}
-			int perBatch = Math.max(1, src.perBatch());
+			int perBatch = Math.max(1, g.recipeOutput);
 			int batches = (amount + perBatch - 1) / perBatch;
 			visiting.add(key);
 			for (Ingredient in : ingredients) {
@@ -119,27 +100,28 @@ public final class Planner {
 				int shortBy = need - use;
 				if (shortBy <= 0)
 					continue;
-				RecipeSource sub = depth + 1 < Config.MAX_CRAFTING_DEPTH.get() ? subSource(in) : null;
+				FactoryPanelBehaviour sub = depth + 1 < Config.MAX_CRAFTING_DEPTH.get() ? subGauge(in) : null;
 				if (sub != null)
 					expand(sub, shortBy, depth + 1);
 				else
 					missing.merge(in.item(), shortBy, Integer::sum);
 			}
 			visiting.remove(key);
-			OrderStep step = steps.computeIfAbsent(key, k -> new OrderStep(k, src.network(), output, perBatch));
+			OrderStep step = steps.computeIfAbsent(key, k -> new OrderStep(k, g.network, output, perBatch));
 			step.batchesTotal += batches;
 			int surplus = batches * perBatch - amount;
 			if (surplus > 0)
-				stock(src.network()).add(output, surplus);
+				stock(g.network).add(output, surplus);
 		}
 
 		@Nullable
-		RecipeSource subSource(Ingredient in) {
-			if (in.madeBy() != null && in.madeBy().valid())
-				return in.madeBy();
-			// the ingredient's own network first, then every network the terminal reaches
-			RecipeSource own = sourceFor(List.of(in.network()), in.item());
-			return own != null ? own : sourceFor(networks, in.item());
+		static FactoryPanelBehaviour subGauge(Ingredient in) {
+			if (CraftGauges.isCraftGauge(in.source()) && ItemStack.isSameItemSameComponents(in.source().getFilter(), in.item()))
+				return in.source();
+			for (FactoryPanelBehaviour g : GaugeRegistry.craftGauges(in.network()))
+				if (ItemStack.isSameItemSameComponents(g.getFilter(), in.item()))
+					return g;
+			return null;
 		}
 	}
 }

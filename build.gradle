@@ -47,6 +47,9 @@ dependencies {
     runtimeOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
     implementation "com.tterrag.registrate:Registrate:${registrate_version}"
     implementation "maven.modrinth:toms-storage:${toms_storage_version}"
+    // Tom's Applicable Energies (optional): its API classes only, so our gauges can join its order system.
+    // The jar in libs/ is built by that project's apiJar task.
+    compileOnly files("libs/tomsapplicableenergies-api-1.0.0.jar")
     // Patchouli: required at runtime for the Logistics Ledger (a data-only book; no code uses its API)
     runtimeOnly "maven.modrinth:patchouli:${patchouli_version}"
     // Create: Factory Logistics overwrites the packager send path; test against it with -Pcfl=true

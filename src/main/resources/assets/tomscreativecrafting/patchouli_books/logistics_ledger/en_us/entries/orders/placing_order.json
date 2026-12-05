@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The order screen asks how many you want. Below that it shows the plan:$(li)$(4)Will craft$(): every item the patterns and gauges will make, parts first,$(li)$(4)Taken from storage$(): ingredients already in stock,$(li)$(4)Missing$(): what nobody has and no recipe can make."
+      "text": "The order screen asks how many you want. Below that it shows the plan:$(li)$(4)Will craft$(): every item the gauges will make, parts first,$(li)$(4)Taken from storage$(): ingredients already in stock,$(li)$(4)Missing$(): what nobody has and no gauge can make."
     },
     {
       "type": "patchouli:text",

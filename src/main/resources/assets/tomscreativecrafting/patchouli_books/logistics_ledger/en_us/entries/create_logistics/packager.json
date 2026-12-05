@@ -7,7 +7,7 @@
     {
       "type": "patchouli:spotlight",
       "item": "create:packager",
-      "text": "This chapter is the other way to craft, with Create's own logistics. A Packager works on the inventory it is placed against. It packs items from that inventory into cardboard packages, and unpacks any package put into it back into that inventory."
+      "text": "A Packager works on the inventory it is placed against. It packs items from that inventory into cardboard packages, and unpacks any package put into it back into that inventory."
     },
     {
       "type": "patchouli:text",

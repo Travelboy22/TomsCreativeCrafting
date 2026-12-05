@@ -12,9 +12,11 @@ import javax.annotation.Nullable;
 
 import com.simibubi.create.Create;
 import com.simibubi.create.content.logistics.BigItemStack;
+import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelBehaviour;
 import com.simibubi.create.content.logistics.packagerLink.RequestPromiseQueue;
 
 import dev.travelboy.tomscreativecrafting.Config;
+import dev.travelboy.tomscreativecrafting.logistics.CraftGauges;
 import dev.travelboy.tomscreativecrafting.logistics.CraftGauges.FireResult;
 import dev.travelboy.tomscreativecrafting.logistics.FactoryLogisticsCompat;
 
@@ -136,39 +138,35 @@ public class OrderManager extends SavedData {
 			step.waiting = null;
 			if (step.allSent())
 				continue;
-			boolean pattern = step.source instanceof dev.travelboy.tomscreativecrafting.provider.PatternKey;
-			RecipeSource src = step.source.source(server);
-			if (src == null) {
-				step.waiting = Component.translatable(pattern ? "tomscreativecrafting.status.provider_unloaded"
-					: "tomscreativecrafting.status.gauge_unloaded", step.output.getHoverName());
+			FactoryPanelBehaviour g = step.gauge.resolve(server);
+			if (g == null) {
+				step.waiting = Component.translatable("tomscreativecrafting.status.gauge_unloaded", step.output.getHoverName());
 				continue;
 			}
-			if (!src.valid() || !ItemStack.isSameItemSameComponents(src.output(), step.output)) {
-				step.waiting = Component.translatable(pattern ? "tomscreativecrafting.status.provider_changed"
-					: "tomscreativecrafting.status.gauge_changed", step.output.getHoverName());
+			if (!CraftGauges.isCraftGauge(g) || !ItemStack.isSameItemSameComponents(g.getFilter(), step.output)) {
+				step.waiting = Component.translatable("tomscreativecrafting.status.gauge_changed", step.output.getHoverName());
 				continue;
 			}
-			step.perBatch = Math.max(1, src.perBatch());
+			step.perBatch = Math.max(1, g.recipeOutput);
 			int inFlight = (step.inFlightItems() + step.perBatch - 1) / step.perBatch;
 			if (inFlight >= maxInFlight) {
 				step.waiting = Component.translatable("tomscreativecrafting.status.in_flight", step.output.getHoverName());
 				continue;
 			}
 			int batches = Math.min(step.batchesTotal - step.batchesSent, Math.min(maxPerRequest, maxInFlight - inFlight));
-			FireResult r = src.fire(batches);
+			FireResult r = CraftGauges.fire(g, batches);
 			if (r instanceof FireResult.Sent sent) {
 				step.batchesSent += sent.batches();
 				o.lastProgress = now;
 				setDirty();
-			} else if (r instanceof FireResult.Missing m && !m.missing().isEmpty()) {
+			} else if (r instanceof FireResult.Missing m) {
 				BigItemStack first = m.missing().get(0);
 				boolean beingMade = o.steps.stream().anyMatch(s -> s != step && !s.finished()
 					&& ItemStack.isSameItemSameComponents(s.output, first.stack));
 				step.waiting = Component.translatable(beingMade ? "tomscreativecrafting.status.waiting_component"
 					: "tomscreativecrafting.status.missing", first.count, first.stack.getHoverName());
 			} else if (r instanceof FireResult.Busy) {
-				step.waiting = Component.translatable(pattern ? "tomscreativecrafting.status.machine_busy"
-					: "tomscreativecrafting.status.busy", step.output.getHoverName());
+				step.waiting = Component.translatable("tomscreativecrafting.status.busy");
 			} else if (r instanceof FireResult.Broken b) {
 				step.waiting = Component.translatable("tomscreativecrafting.status.broken_" + b.reason(), step.output.getHoverName());
 			}
@@ -188,6 +186,11 @@ public class OrderManager extends SavedData {
 
 	/** Called (via mixin) when items enter a Create network's storage while promises are open. */
 	public static void onItemEntered(RequestPromiseQueue queue, ItemStack stack, int amount) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE) {
+			if (!FactoryLogisticsCompat.active())
+				dev.travelboy.tomscreativecrafting.compat.TaeBridge.itemEntered(queue, stack, amount);
+			return;
+		}
 		// With Create: Factory Logistics, arrivals come from onPackagerArrivals instead (see FactoryLogisticsCompat)
 		if (FactoryLogisticsCompat.active())
 			return;
@@ -199,6 +202,8 @@ public class OrderManager extends SavedData {
 	 * packagers do not report arrivals the way Create's do.
 	 */
 	public static List<ItemStack> awaited(UUID network) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return dev.travelboy.tomscreativecrafting.compat.TaeBridge.awaited(network);
 		OrderManager m = current;
 		if (m == null)
 			return List.of();
@@ -214,13 +219,12 @@ public class OrderManager extends SavedData {
 		return out;
 	}
 
-	/** A Pattern Provider put a finished item into the storage of this network. */
-	public static void onStorageArrival(UUID storage, ItemStack stack, int amount) {
-		count(amount, s -> s.network.equals(storage) && ItemStack.isSameItemSameComponents(s.output, stack));
-	}
-
 	/** A packager on this network found more of an awaited item in its inventory than at its last scan. */
 	public static void onPackagerArrivals(UUID network, ItemStack stack, int amount) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE) {
+			dev.travelboy.tomscreativecrafting.compat.TaeBridge.packagerArrivals(network, stack, amount);
+			return;
+		}
 		count(amount, s -> s.network.equals(network) && ItemStack.isSameItemSameComponents(s.output, stack));
 	}
 

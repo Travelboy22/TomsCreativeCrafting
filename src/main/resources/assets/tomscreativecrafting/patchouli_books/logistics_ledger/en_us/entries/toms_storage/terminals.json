@@ -16,7 +16,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "With this mod, both terminals also list what your Pattern Providers and factory gauges can make. Click an item marked Craft to order it, or middle-click any craftable item to order more."
+      "text": "With this mod, both terminals also list what a linked Create factory can make, and let you order it. See $(l:orders/craftables)Craftable Items$(/l) once your terminal is linked."
     }
   ]
 }

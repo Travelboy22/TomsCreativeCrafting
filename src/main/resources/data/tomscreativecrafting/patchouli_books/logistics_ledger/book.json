@@ -1,7 +1,7 @@
 {
   "name": "Logistics Ledger",
   "subtitle": "Orders from storage to factory",
-  "landing_text": "Order anything your Pattern Providers or Create factory gauges can make, right from a Tom's storage terminal.$(br2)New to Tom's Simple Storage or Create? The first chapters explain every block from the start.",
+  "landing_text": "Order anything your Create factory gauges can make, right from a Tom's storage terminal.$(br2)New to Tom's Simple Storage or Create logistics? The first chapters explain every block from the start.",
   "use_resource_pack": true,
   "dont_generate_book": true,
   "show_progress": true,

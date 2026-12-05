@@ -24,7 +24,8 @@ public class TomsCreativeCrafting {
 		container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
 		modBus.addListener(TomsCreativeCrafting::registerPayloads);
 		dev.travelboy.tomscreativecrafting.book.LedgerBook.register(modBus);
-		dev.travelboy.tomscreativecrafting.provider.ProviderContent.register(modBus);
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			dev.travelboy.tomscreativecrafting.compat.TaeBridge.register();
 		NeoForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverTick);
 		NeoForge.EVENT_BUS.addListener(TomsCreativeCrafting::serverStopped);
 	}
@@ -43,20 +44,18 @@ public class TomsCreativeCrafting {
 		r.playToServer(Payloads.PlaceOrder.TYPE, Payloads.PlaceOrder.CODEC, ServerHandlers::place);
 		r.playToServer(Payloads.OrdersRequest.TYPE, Payloads.OrdersRequest.CODEC, ServerHandlers::orders);
 		r.playToServer(Payloads.CancelOrder.TYPE, Payloads.CancelOrder.CODEC, ServerHandlers::cancel);
-		r.playToServer(dev.travelboy.tomscreativecrafting.provider.ProviderEdit.TYPE, dev.travelboy.tomscreativecrafting.provider.ProviderEdit.CODEC,
-			dev.travelboy.tomscreativecrafting.provider.ProviderEdit::handle);
 	}
 
 	private static void serverTick(ServerTickEvent.Post event) {
 		GaugeRegistry.tick(event.getServer().getTickCount());
-		OrderManager.get(event.getServer()).tick(event.getServer());
+		// with Tom's Applicable Energies installed, that mod runs the orders (our gauges are added to it)
+		if (!dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			OrderManager.get(event.getServer()).tick(event.getServer());
 	}
 
 	private static void serverStopped(ServerStoppedEvent event) {
 		GaugeRegistry.clear();
 		InterfaceRegistry.clear();
-		dev.travelboy.tomscreativecrafting.provider.ProviderRegistry.clear();
-		dev.travelboy.tomscreativecrafting.toms.StorageNetworks.clear();
 		OrderManager.serverStopped();
 	}
 }

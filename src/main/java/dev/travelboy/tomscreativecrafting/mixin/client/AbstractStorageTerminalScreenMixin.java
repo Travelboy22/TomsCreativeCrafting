@@ -53,6 +53,8 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 
 	@Inject(method = "updateSearch", at = @At("HEAD"))
 	private void tcc$refreshOnCraftables(CallbackInfo ci) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return;
 		if (tcc$seenVersion != ClientState.version) {
 			tcc$seenVersion = ClientState.version;
 			refreshItemList = true;
@@ -61,6 +63,8 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 
 	@Inject(method = "updateSearch", at = @At(value = "INVOKE", target = "Ljava/util/Collections;sort(Ljava/util/List;Ljava/util/Comparator;)V"))
 	private void tcc$addCraftables(CallbackInfo ci) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return;
 		List<ItemStack> craftables = ClientState.craftables();
 		if (craftables.isEmpty())
 			return;
@@ -108,12 +112,16 @@ public abstract class AbstractStorageTerminalScreenMixin implements TerminalScre
 
 	@Inject(method = "drawSlot", at = @At("RETURN"))
 	private void tcc$drawBadge(GuiGraphics g, SlotStorage slot, int mouseX, int mouseY, CallbackInfoReturnable<Boolean> cir) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return;
 		if (slot.stack != null && ClientState.isCraftable(slot.stack.getStack()))
 			TerminalOverlay.drawBadge(g, slot.xDisplayPosition, slot.yDisplayPosition, slot.stack.getQuantity() == 0);
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void tcc$orderOnClick(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
+		if (dev.travelboy.tomscreativecrafting.compat.TaeCompat.ACTIVE)
+			return;
 		// left-click orders an item you have none of; middle-click orders more of anything craftable
 		if (button != 0 && button != 2)
 			return;
