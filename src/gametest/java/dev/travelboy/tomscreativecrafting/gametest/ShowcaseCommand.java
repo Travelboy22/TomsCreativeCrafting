@@ -78,21 +78,87 @@ public final class ShowcaseCommand {
 
 	static final String TAG = "tcc_showcase";
 	/** Ground level of a default superflat world. */
-	static final BlockPos ORIGIN = new BlockPos(0, -60, 0);
+	static BlockPos ORIGIN = new BlockPos(0, -60, 0);
 
 	@SubscribeEvent
 	public static void register(RegisterCommandsEvent event) {
-		event.getDispatcher().register(Commands.literal("tccshowcase").requires(s -> s.hasPermission(2)).executes(ctx -> {
-			build(ctx.getSource());
-			return 1;
-		}));
+		event.getDispatcher().register(Commands.literal("tccshowcase").requires(s -> s.hasPermission(2))
+			.executes(ctx -> {
+				build(ctx.getSource(), new BlockPos(0, -60, 0), true);
+				return 1;
+			})
+			.then(Commands.argument("origin", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos()).executes(ctx -> {
+				build(ctx.getSource(), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx, "origin"), true);
+				return 1;
+			}))
+			// with Tom's Applicable Energies: both mods sharing one storage
+			.then(Commands.literal("together").executes(ctx -> {
+				if (!TogetherShowcase.available())
+					return fail(ctx.getSource());
+				TogetherShowcase.build(ctx.getSource(), new BlockPos(0, -60, 0), true);
+				return 1;
+			}))
+			// the whole world: this mod on the west, both together in the middle, Pattern Providers on the east
+			.then(Commands.literal("all").executes(ctx -> {
+				if (!TogetherShowcase.available())
+					return fail(ctx.getSource());
+				buildAll(ctx.getSource());
+				return 1;
+			})));
+	}
+
+	private static int fail(CommandSourceStack source) {
+		source.sendFailure(Component.literal("Tom's Applicable Energies is not installed."));
+		return 0;
+	}
+
+	/** Origins of the three areas of the combined showcase world. */
+	static final BlockPos ALL_CREATE = new BlockPos(-36, -60, 0), ALL_TOGETHER = new BlockPos(0, -60, 0),
+		ALL_PROVIDERS = new BlockPos(32, -60, 0);
+
+	static void buildAll(CommandSourceStack source) {
+		ServerLevel level = source.getServer().overworld();
+		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput()
+			.withPermission(4);
+		run(quiet, "kill @e[type=text_display,tag=tcc_title]");
+		build(source, ALL_CREATE, false);
+		// Tom's Applicable Energies builds its own showcase (it lives in that mod's dev build). Called directly: a command
+		// run from inside this one would only run after it, and would hand out its own kit last.
+		try {
+			Class.forName("dev.travelboy.tomsapplicableenergies.gametest.ShowcaseCommand")
+				.getMethod("build", CommandSourceStack.class, BlockPos.class, boolean.class).invoke(null, source, ALL_PROVIDERS, false);
+		} catch (ReflectiveOperationException e) {
+			source.sendFailure(Component.literal("Tom's Applicable Energies showcase not found (its dev jar is needed): " + e));
+		}
+		TogetherShowcase.build(source, ALL_TOGETHER, true);
+		// a path joining the three areas
+		for (int x = ALL_CREATE.getX() - 6; x <= ALL_PROVIDERS.getX() + 24; x++)
+			for (int z = 13; z <= 15; z++)
+				level.setBlock(new BlockPos(x, -61, z), Blocks.STONE_BRICKS.defaultBlockState(), 2);
+		title(quiet, ALL_CREATE.offset(8, 10, -2), "Tom's Creative Crafting", "Create factory gauges, fed by packages");
+		title(quiet, ALL_TOGETHER.offset(8, 10, -2), "Both Together", "One storage, one terminal, chains across both mods");
+		title(quiet, ALL_PROVIDERS.offset(9, 10, -2), "Tom's Applicable Energies", "Pattern Providers on Tom's cables");
+		run(quiet, String.format("setworldspawn %d %d %d", ALL_TOGETHER.getX() + 6, ALL_TOGETHER.getY(), 14));
+	}
+
+	private static void title(CommandSourceStack quiet, BlockPos at, String title, String subtitle) {
+		MutableComponent c = Component.literal(title).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+			.append(Component.literal("\n" + subtitle).withStyle(st -> st.withBold(false).withColor(ChatFormatting.WHITE)));
+		String json = Component.Serializer.toJson(c, quiet.registryAccess());
+		run(quiet, String.format(java.util.Locale.ROOT,
+			"summon text_display %.1f %.1f %.1f {Tags:[\"tcc_title\"],billboard:\"center\",line_width:600,"
+				+ "background:1342177280,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
+				+ "translation:[0f,0f,0f],scale:[2.2f,2.2f,2.2f]},text:%s}", at.getX() + 0.5, (double) at.getY(), at.getZ() + 0.5,
+			StringTag.quoteAndEscape(json)));
 	}
 
 	static BlockPos p(int x, int y, int z) {
 		return ORIGIN.offset(x, y, z);
 	}
 
-	public static void build(CommandSourceStack source) {
+	/** Builds the showcase with its origin (ground level, superflat) at {@code origin}; {@code standalone} also sets the spawn and hands out the kit. */
+	public static void build(CommandSourceStack source, BlockPos origin, boolean standalone) {
+		ORIGIN = origin;
 		ServerLevel level = source.getServer().overworld();
 		UUID net = UUID.randomUUID();
 		clear(level, source);
@@ -204,6 +270,8 @@ public final class ShowcaseCommand {
 		recipe(alloy, "mixer", 1, null, andesite, 1, nugget, 1);
 
 		labels(level, source);
+		if (!standalone)
+			return;
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
 		for (String c : new String[] { "gamerule doDaylightCycle false", "gamerule doWeatherCycle false", "time set noon",
 			"weather clear", String.format("setworldspawn %d %d %d", ORIGIN.getX() + 3, ORIGIN.getY(), ORIGIN.getZ() + 12) })
@@ -217,7 +285,7 @@ public final class ShowcaseCommand {
 	// Labels: floating text over each part, signs at the gauges, the guide on a lectern
 	// =====================================================================================================
 
-	private static void labels(ServerLevel level, CommandSourceStack source) {
+	static void labels(ServerLevel level, CommandSourceStack source) {
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
 
 		text(quiet, 2.0, 2.4, 0.9, "1. Tom's Storage",
@@ -273,7 +341,8 @@ public final class ShowcaseCommand {
 			"every block from the start.",
 			"Then open the Storage Terminal, click a",
 			"dimmed item marked Craft and press Order.",
-			"Type /tccshowcase to rebuild this area.");
+			String.format("Rebuild: /tccshowcase %d %d %d", ORIGIN.getX(), ORIGIN.getY(), ORIGIN.getZ()),
+			"(the whole combined world: /tccshowcase all)");
 
 		sign(level, p(8, 0, 3), "Furnace", "raw iron > ingot", "cobble > stone", "(right panels)");
 		sign(level, p(9, 0, 3), "Furnace", "sand > glass", "stone > smooth", "stone");
@@ -286,7 +355,7 @@ public final class ShowcaseCommand {
 		LecternBlock.tryPlaceBook(null, level, p(-2, 0, 5), level.getBlockState(p(-2, 0, 5)), ledger());
 	}
 
-	private static void text(CommandSourceStack quiet, double x, double y, double z, String title, String... lines) {
+	static void text(CommandSourceStack quiet, double x, double y, double z, String title, String... lines) {
 		MutableComponent c = Component.literal(title).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
 		for (String line : lines)
 			c.append(Component.literal("\n" + line).withStyle(s -> s.withBold(false).withColor(ChatFormatting.WHITE)));
@@ -298,7 +367,7 @@ public final class ShowcaseCommand {
 				+ "translation:[0f,0f,0f],scale:[0.75f,0.75f,0.75f]},text:%s}", at.x, at.y, at.z, TAG, StringTag.quoteAndEscape(json)));
 	}
 
-	private static void sign(ServerLevel level, BlockPos pos, String... lines) {
+	static void sign(ServerLevel level, BlockPos pos, String... lines) {
 		set(level, pos, Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 0));
 		if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
 			SignText text = new SignText().setHasGlowingText(true);
@@ -320,7 +389,7 @@ public final class ShowcaseCommand {
 		return book;
 	}
 
-	private static void kit(CommandSourceStack source, ServerPlayer player) {
+	static void kit(CommandSourceStack source, ServerPlayer player) {
 		player.getInventory().clearContent();
 		player.getInventory().add(ledger());
 		give(player, AllItems.GOGGLES.get(), 1);
@@ -337,7 +406,7 @@ public final class ShowcaseCommand {
 			180f, 15f);
 	}
 
-	private static void give(ServerPlayer player, Item item, int count) {
+	static void give(ServerPlayer player, Item item, int count) {
 		player.getInventory().add(new ItemStack(item, count));
 	}
 
@@ -345,9 +414,9 @@ public final class ShowcaseCommand {
 	// Building helpers
 	// =====================================================================================================
 
-	private static void clear(ServerLevel level, CommandSourceStack source) {
+	static void clear(ServerLevel level, CommandSourceStack source) {
 		CommandSourceStack quiet = source.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
-		run(quiet, "kill @e[type=text_display,tag=" + TAG + "]");
+		run(quiet, "kill @e[type=text_display,tag=" + TAG + "," + String.format("x=%d,y=%d,z=%d,dx=28,dy=12,dz=15", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-6)) + "]");
 		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=30,dy=12,dz=16]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
 			ORIGIN.getZ() - 6));
 		// remove block entities' contents first so nothing drops
@@ -360,22 +429,22 @@ public final class ShowcaseCommand {
 			level.setBlock(pos, Blocks.POLISHED_ANDESITE.defaultBlockState(), 2 | 16);
 		run(quiet, String.format("kill @e[type=item,x=%d,y=%d,z=%d,dx=30,dy=12,dz=16]", ORIGIN.getX() - 6, ORIGIN.getY() - 2,
 			ORIGIN.getZ() - 6));
-		run(quiet, "kill @e[type=create:package]");
+		run(quiet, "kill @e[type=create:package," + String.format("x=%d,y=%d,z=%d,dx=28,dy=12,dz=15", ORIGIN.getX() + (-6), ORIGIN.getY() - 2, ORIGIN.getZ() + (-6)) + "]");
 	}
 
-	private static void run(CommandSourceStack source, String command) {
+	static void run(CommandSourceStack source, String command) {
 		source.getServer().getCommands().performPrefixedCommand(source, command);
 	}
 
-	private static void set(ServerLevel level, BlockPos pos, BlockState state) {
+	static void set(ServerLevel level, BlockPos pos, BlockState state) {
 		level.setBlock(pos, state, 3);
 	}
 
-	private static void cable(ServerLevel level, BlockPos pos) {
+	static void cable(ServerLevel level, BlockPos pos) {
 		set(level, pos, Content.invCable.get().defaultBlockState());
 	}
 
-	private static void barrel(ServerLevel level, BlockPos pos, ItemStack... items) {
+	static void barrel(ServerLevel level, BlockPos pos, ItemStack... items) {
 		set(level, pos, Blocks.BARREL.defaultBlockState());
 		Container c = (Container) level.getBlockEntity(pos);
 		for (int n = 0; n < items.length; n++)
@@ -383,7 +452,7 @@ public final class ShowcaseCommand {
 		c.setChanged();
 	}
 
-	private static void smartChute(ServerLevel level, BlockPos pos, String address) {
+	static void smartChute(ServerLevel level, BlockPos pos, String address) {
 		set(level, pos, AllBlocks.SMART_CHUTE.getDefaultState());
 		ItemStack filter = new ItemStack(AllItems.PACKAGE_FILTER.get());
 		PackageItem.addAddress(filter, address);
@@ -393,7 +462,7 @@ public final class ShowcaseCommand {
 		level.getBlockEntity(pos).setChanged();
 	}
 
-	private static void motor(ServerLevel level, BlockPos pos, Direction facing, int rpm) {
+	static void motor(ServerLevel level, BlockPos pos, Direction facing, int rpm) {
 		set(level, pos, AllBlocks.CREATIVE_MOTOR.getDefaultState().setValue(CreativeMotorBlock.FACING, facing));
 		ScrollValueBehaviour speed = BlockEntityBehaviour.get(level, pos, ScrollValueBehaviour.TYPE);
 		if (speed != null)
@@ -412,7 +481,7 @@ public final class ShowcaseCommand {
 		throw new IllegalStateException("no crafter pointing towards " + target);
 	}
 
-	private static FactoryPanelBehaviour panel(ServerLevel level, BlockPos pos, PanelSlot slot, Item filter, UUID net) {
+	static FactoryPanelBehaviour panel(ServerLevel level, BlockPos pos, PanelSlot slot, Item filter, UUID net) {
 		if (!AllBlocks.FACTORY_GAUGE.has(level.getBlockState(pos)))
 			set(level, pos, AllBlocks.FACTORY_GAUGE.getDefaultState().setValue(FactoryPanelBlock.FACE, AttachFace.FLOOR)
 				.setValue(FactoryPanelBlock.FACING, Direction.NORTH));
@@ -424,7 +493,7 @@ public final class ShowcaseCommand {
 	}
 
 	/** Makes {@code target} a recipe: sources come in pairs of (panel, amount per batch). */
-	private static void recipe(FactoryPanelBehaviour target, String address, int output, List<ItemStack> arrangement,
+	static void recipe(FactoryPanelBehaviour target, String address, int output, List<ItemStack> arrangement,
 		Object... sources) {
 		for (int n = 0; n < sources.length; n += 2) {
 			FactoryPanelBehaviour source = (FactoryPanelBehaviour) sources[n];
