@@ -15,7 +15,7 @@
       ],
       "title": "A small setup",
       "border": true,
-      "text": "Barrels on a connector, two terminals, the cable, a Stock Link on an Inventory Interface, and a furnace."
+      "text": "Barrels on a connector, two terminals, the cable, a Stock Link and a furnace."
     },
     {
       "type": "patchouli:text",
