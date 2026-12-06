@@ -35,18 +35,32 @@ public final class ClientEvents {
 		if (!(event.getScreen() instanceof AbstractStorageTerminalScreen<?> screen))
 			return;
 		ItemStack icon = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("create", "factory_gauge")));
-		Button b = new Button(screen.getGuiLeft() - 38, screen.getGuiTop() + 5, 18, 18, Component.empty(),
-			btn -> Minecraft.getInstance().setScreen(new OrdersScreen(screen)), s -> Component.translatable("tomscreativecrafting.orders.title")) {
-			@Override
-			protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
-				super.renderWidget(g, mouseX, mouseY, partial);
-				g.renderItem(icon, getX() + 1, getY() + 1);
-			}
-		};
+		Button b = new OrdersButton(screen.getGuiLeft() - 38, screen.getGuiTop() + 5, icon,
+			btn -> Minecraft.getInstance().setScreen(new OrdersScreen(screen)));
 		b.visible = dev.travelboy.tomscreativecrafting.ClientConfig.SHOW_ORDERS_BUTTON.get() && !ClientState.craftables().isEmpty();
 		ordersButton = new java.lang.ref.WeakReference<>(b);
 		b.setTooltip(Tooltip.create(Component.translatable("tomscreativecrafting.orders.button")));
 		event.addListener(b);
+	}
+
+	/**
+	 * The Orders button: a plain 18x18 button with an item icon drawn on it. A named class on purpose: an anonymous
+	 * subclass of Button failed to compile on a clean build ("variable o is already defined"), because javac copies
+	 * the parameter names of the Minecraft constructor, which are all the same there.
+	 */
+	private static final class OrdersButton extends Button {
+		private final ItemStack icon;
+
+		OrdersButton(int x, int y, ItemStack icon, OnPress onPress) {
+			super(x, y, 18, 18, Component.empty(), onPress, s -> Component.translatable("tomscreativecrafting.orders.title"));
+			this.icon = icon;
+		}
+
+		@Override
+		protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
+			super.renderWidget(g, mouseX, mouseY, partial);
+			g.renderItem(icon, getX() + 1, getY() + 1);
+		}
 	}
 
 	private static java.lang.ref.WeakReference<Button> ordersButton = new java.lang.ref.WeakReference<>(null);
