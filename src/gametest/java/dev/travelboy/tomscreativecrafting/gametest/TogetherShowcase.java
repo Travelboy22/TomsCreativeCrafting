@@ -180,7 +180,7 @@ public final class TogetherShowcase {
 		e.putInt("Amount", amount);
 		CompoundTag it = new CompoundTag();
 		it.putString("id", BuiltInRegistries.ITEM.getKey(item).toString());
-		it.putInt("count", 1);
+		it.putByte("Count", (byte) 1);
 		e.put("Item", it);
 		return e;
 	}
